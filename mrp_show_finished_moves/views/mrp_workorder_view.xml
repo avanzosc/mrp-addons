@@ -29,10 +29,14 @@
       <xpath expr="//field[@name='production_id']" position="after">
         <field name="qty_producing" string="Producing" readonly="1" />
         <field name="qty_produced" string="Produced" readonly="1" />
+        <field name="multiple_serial_production" invisible="1" />
       </xpath>
 
       <xpath expr="//notebook" position="inside">
-        <page string="Finished Moves">
+        <page
+          string="Finished Moves"
+          invisible="product_tracking == 'serial' and not multiple_serial_production"
+        >
           <field
             name="move_finished_ids"
             context="{'list_view_ref': 'stock.view_move_tree'}"
