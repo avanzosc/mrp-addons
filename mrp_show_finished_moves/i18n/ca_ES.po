@@ -77,6 +77,24 @@ msgid "Last Manufactured Lot"
 msgstr "Últim lot fabricat"
 
 #. module: mrp_show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__manual_last_manufactured_lot
+msgid "Manual Last Manufactured Lot"
+msgstr "Últim lot fabricat manual"
+
+#. module: mrp_show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_production__last_manufactured_lot
+msgid ""
+"Serial numbers are generated starting from this value plus one. Changing "
+"it on a confirmed manufacturing order regenerates the finished serial "
+"numbers that are not done. Clear it to use the last manufactured lot "
+"again."
+msgstr ""
+"Els números de sèrie es generen a partir d'aquest valor més u. Canviar-lo "
+"en una ordre de fabricació confirmada regenera els números de sèrie del "
+"producte acabat que no estiguin fets. Buideu-lo per tornar a fer servir "
+"l'últim lot fabricat."
+
+#. module: mrp_show_finished_moves
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production_qty_warning__write_uid
 msgid "Last Updated by"
 msgstr "Última actualització per"

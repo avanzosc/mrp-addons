@@ -30,7 +30,7 @@
         <field name="qty_produced" string="Produced" readonly="1" />
         <field
           name="last_manufactured_lot"
-          readonly="1"
+          readonly="state in ('done', 'cancel')"
           invisible="product_tracking != 'serial'"
         />
       </xpath>
