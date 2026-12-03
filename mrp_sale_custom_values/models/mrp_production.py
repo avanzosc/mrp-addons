@@ -52,6 +52,7 @@ class MrpProduction(models.Model):
         self.ensure_one()
         if not bom_line:
             return False
+        sale_line = self._get_sale_order_line()
         custom_values_by_label = self._get_sale_custom_values_by_label()
         attributes = bom_line.bom_product_template_attribute_value_ids.attribute_id
         for attribute in attributes:
@@ -60,7 +61,33 @@ class MrpProduction(models.Model):
             )
             custom_value = label and custom_values_by_label.get(label)
             if custom_value:
-                return f"{label}: {custom_value}"
+                attribute_name = (attribute.name or "").strip().casefold()
+                selected_values = (
+                    sale_line.product_template_attribute_value_ids
+                    | sale_line.product_no_variant_attribute_value_ids
+                ).filtered(
+                    lambda value, attribute_name=attribute_name: not value.is_custom
+                    and (value.attribute_id.name or "").strip().casefold()
+                    == attribute_name
+                )
+                graphic_value = ", ".join(
+                    selected_values.mapped("product_attribute_value_id.name")
+                )
+                graphic_description = (
+                    f"{label}: {graphic_value}" if graphic_value else label
+                )
+                order = sale_line.order_id
+                return " / ".join(
+                    filter(
+                        None,
+                        [
+                            order.name,
+                            order.partner_id.name,
+                            graphic_description,
+                            custom_value,
+                        ],
+                    )
+                )
         return False
 
     @api.depends(
