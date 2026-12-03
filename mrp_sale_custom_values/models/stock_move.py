@@ -15,8 +15,20 @@ class StockMove(models.Model):
         "bom_line_id.bom_product_template_attribute_value_ids.attribute_id.name",
         "raw_material_production_id.move_dest_ids.sale_line_id."
         "product_custom_attribute_value_ids.custom_value",
+        "raw_material_production_id.move_dest_ids.sale_line_id.order_id.name",
+        "raw_material_production_id.move_dest_ids.sale_line_id.order_id.partner_id.name",
+        "raw_material_production_id.move_dest_ids.sale_line_id."
+        "product_template_attribute_value_ids.product_attribute_value_id.name",
+        "raw_material_production_id.move_dest_ids.sale_line_id."
+        "product_no_variant_attribute_value_ids.product_attribute_value_id.name",
         "raw_material_production_id.sale_line_id."
         "product_custom_attribute_value_ids.custom_value",
+        "raw_material_production_id.sale_line_id.order_id.name",
+        "raw_material_production_id.sale_line_id.order_id.partner_id.name",
+        "raw_material_production_id.sale_line_id."
+        "product_template_attribute_value_ids.product_attribute_value_id.name",
+        "raw_material_production_id.sale_line_id."
+        "product_no_variant_attribute_value_ids.product_attribute_value_id.name",
     )
     def _compute_graphic_custom_description(self):
         for move in self:

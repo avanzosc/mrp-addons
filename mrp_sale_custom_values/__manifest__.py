@@ -3,7 +3,7 @@
 
 {
     "name": "MRP Sale Custom Values",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Manufacturing/Manufacturing",
     "license": "AGPL-3",
     "author": "AvanzOSC",
@@ -14,6 +14,7 @@
     ],
     "data": [
         "views/mrp_production_views.xml",
+        "views/stock_picking_views.xml",
     ],
     "assets": {
         "web.assets_backend": [
