@@ -21,6 +21,22 @@ GRAPHIC_ATTRIBUTE_LABELS = {
     "bottom transfer": "Bottom Graphic",
 }
 
+FOIL_ATTRIBUTE_LABELS = {
+    "top foil": "Top Foil",
+    "bottom foil": "Bottom Foil",
+}
+
+DESCRIPTION_LABELS = (
+    "Top Graphic",
+    "Bottom Graphic",
+    "Top Laser",
+    "Bottom Laser",
+    "Top Foil",
+    "Bottom Foil",
+    "Sticker OEM",
+    "Warranty OEM",
+)
+
 
 class MrpProduction(models.Model):
     _inherit = "mrp.production"
@@ -47,6 +63,22 @@ class MrpProduction(models.Model):
             if label:
                 custom_values_by_label[label] = custom_value.custom_value
         return custom_values_by_label
+
+    def _get_sale_foil_values_by_label(self):
+        self.ensure_one()
+        foil_values_by_label = dict.fromkeys(FOIL_ATTRIBUTE_LABELS.values())
+        sale_line = self._get_sale_order_line()
+        selected_values = (
+            sale_line.product_template_attribute_value_ids
+            | sale_line.product_no_variant_attribute_value_ids
+        )
+        for selected_value in selected_values:
+            attribute_name = (selected_value.attribute_id.name or "").strip().casefold()
+            label = FOIL_ATTRIBUTE_LABELS.get(attribute_name)
+            value = selected_value.product_attribute_value_id.name
+            if label and value and value.strip().casefold() != "no":
+                foil_values_by_label[label] = value
+        return foil_values_by_label
 
     def _get_graphic_component_description(self, bom_line):
         self.ensure_one()
@@ -97,13 +129,28 @@ class MrpProduction(models.Model):
         "sale_line_id.product_custom_attribute_value_ids.custom_value",
         "sale_line_id.product_custom_attribute_value_ids."
         "custom_product_template_attribute_value_id.attribute_id.name",
+        "move_dest_ids.sale_line_id.product_template_attribute_value_ids."
+        "product_attribute_value_id.name",
+        "move_dest_ids.sale_line_id.product_template_attribute_value_ids."
+        "attribute_id.name",
+        "move_dest_ids.sale_line_id.product_no_variant_attribute_value_ids."
+        "product_attribute_value_id.name",
+        "move_dest_ids.sale_line_id.product_no_variant_attribute_value_ids."
+        "attribute_id.name",
+        "sale_line_id.product_template_attribute_value_ids."
+        "product_attribute_value_id.name",
+        "sale_line_id.product_template_attribute_value_ids.attribute_id.name",
+        "sale_line_id.product_no_variant_attribute_value_ids."
+        "product_attribute_value_id.name",
+        "sale_line_id.product_no_variant_attribute_value_ids.attribute_id.name",
     )
     def _compute_sale_custom_description(self):
         for production in self:
-            custom_values_by_label = production._get_sale_custom_values_by_label()
+            values_by_label = production._get_sale_custom_values_by_label()
+            values_by_label.update(production._get_sale_foil_values_by_label())
             description_lines = [
-                Markup("<strong>%s:</strong> %s") % (label, custom_value)
-                for label, custom_value in custom_values_by_label.items()
-                if custom_value
+                Markup("<strong>%s:</strong> %s") % (label, values_by_label[label])
+                for label in DESCRIPTION_LABELS
+                if values_by_label.get(label)
             ]
             production.sale_custom_description = Markup("<br/>").join(description_lines)
