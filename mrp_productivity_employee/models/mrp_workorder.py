@@ -4,13 +4,27 @@ from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.osv import expression
 
 
 class MrpWorkorder(models.Model):
     _inherit = "mrp.workorder"
+
+    total_reported_wo = fields.Float(
+        digits="Product Unit of Measure",
+        compute="_compute_total_reported_wo",
+        copy=False,
+        store=True,
+    )
+
+    @api.depends("time_ids", "time_ids.reported_amount")
+    def _compute_total_reported_wo(self):
+        for workorder in self:
+            workorder.total_reported_wo = sum(
+                workorder.time_ids.mapped("reported_amount")
+            )
 
     def button_start(self, raise_on_invalid_state=False):
         self.ensure_one()
@@ -200,3 +214,21 @@ class MrpWorkorder(models.Model):
                     ]
                 )
             return domain
+
+    def end_previous(self, doall=False):
+        if "default_employee_id" not in self.env.context:
+            return super().end_previous(doall=doall)
+        else:
+            domain = [
+                ("workorder_id", "in", self.ids),
+                ("date_end", "=", False),
+                (
+                    "employee_id",
+                    "=",
+                    self.env.context.get("default_employee_id", False).id,
+                ),
+            ]
+            self.env["mrp.workcenter.productivity"].search(
+                domain, limit=None if doall else 1
+            )._close()
+            return True

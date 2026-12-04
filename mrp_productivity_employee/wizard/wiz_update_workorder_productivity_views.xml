@@ -16,6 +16,26 @@
             options="{'no_create': True}"
           />
           <field
+            name="qty_producing"
+            invisible="action_type not in ('finish', 'pause')"
+            readonly="1"
+          />
+          <field
+            name="total_reported_wo"
+            invisible="action_type not in ('finish', 'pause')"
+            readonly="1"
+          />
+          <field
+            name="pending_qty"
+            invisible="action_type not in ('finish', 'pause')"
+            readonly="1"
+          />
+          <field
+            name="reported_amount"
+            invisible="action_type not in ('finish', 'pause')"
+            required="action_type in ('finish', 'pause')"
+          />
+          <field
             name="loss_id"
             invisible="action_type != 'start'"
             required="action_type == 'start'"
