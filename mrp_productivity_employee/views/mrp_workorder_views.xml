@@ -9,12 +9,14 @@
         position="after"
       >
         <field name="employee_id" optional="show" />
+        <field name="reported_amount" optional="show" />
       </xpath>
       <xpath
         expr="//field[@name='time_ids']/form//field[@name='user_id']"
         position="after"
       >
         <field name="employee_id" />
+        <field name="reported_amount" optional="show" />
       </xpath>
     </field>
   </record>

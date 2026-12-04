@@ -16,6 +16,11 @@
             options="{'no_create': True}"
           />
           <field
+            name="reported_amount"
+            invisible="action_type != 'finish'"
+            required="action_type == 'finish'"
+          />
+          <field
             name="loss_id"
             invisible="action_type != 'start'"
             required="action_type == 'start'"

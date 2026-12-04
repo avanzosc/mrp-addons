@@ -6,14 +6,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-19 07:23+0000\n"
-"PO-Revision-Date: 2026-06-19 07:23+0000\n"
+"POT-Creation-Date: 2026-12-04 09:37+0000\n"
+"PO-Revision-Date: 2026-12-04 09:37+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: mrp_productivity_employee
+#: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.wiz_employee_time_tracking_form_view
+msgid "Accept"
+msgstr ""
 
 #. module: mrp_productivity_employee
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__action_type
@@ -26,18 +31,31 @@ msgid "Allowed employees"
 msgstr ""
 
 #. module: mrp_productivity_employee
+#: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.wiz_employee_time_tracking_form_view
 #: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.wiz_update_workcenter_productivity_form_view
 msgid "Cancel"
 msgstr ""
 
 #. module: mrp_productivity_employee
+#: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.oee_search_view
+msgid "Closed"
+msgstr ""
+
+#. module: mrp_productivity_employee
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_employee_time_tracking__create_uid
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: mrp_productivity_employee
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_employee_time_tracking__create_date
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: mrp_productivity_employee
+#: model:ir.model.fields,help:mrp_productivity_employee.field_mrp_workcenter_productivity__open_hours
+msgid "Current date and time minus the start date."
 msgstr ""
 
 #. module: mrp_productivity_employee
@@ -46,6 +64,7 @@ msgid "Department"
 msgstr ""
 
 #. module: mrp_productivity_employee
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_employee_time_tracking__display_name
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__display_name
 msgid "Display Name"
 msgstr ""
@@ -53,7 +72,9 @@ msgstr ""
 #. module: mrp_productivity_employee
 #: model:ir.model,name:mrp_productivity_employee.model_hr_employee
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_mrp_workcenter_productivity__employee_id
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_employee_time_tracking__employee_id
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__employee_id
+#: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.oee_search_view
 msgid "Employee"
 msgstr ""
 
@@ -71,11 +92,13 @@ msgstr ""
 
 #. module: mrp_productivity_employee
 #. odoo-python
+#: code:addons/mrp_productivity_employee/models/mrp_workcenter_productivity.py:0
 #: code:addons/mrp_productivity_employee/models/mrp_workorder.py:0
 msgid "Finish Workorder"
 msgstr ""
 
 #. module: mrp_productivity_employee
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_employee_time_tracking__id
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__id
 msgid "ID"
 msgstr ""
@@ -91,11 +114,13 @@ msgid "It is not a Production Depart."
 msgstr ""
 
 #. module: mrp_productivity_employee
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_employee_time_tracking__write_uid
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: mrp_productivity_employee
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_employee_time_tracking__write_date
 #: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -108,6 +133,21 @@ msgstr ""
 #. module: mrp_productivity_employee
 #: model:ir.model,name:mrp_productivity_employee.model_mrp_production
 msgid "Manufacturing Order"
+msgstr ""
+
+#. module: mrp_productivity_employee
+#: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.mrp_workcenter_productivity_time_tracking_tree_view
+msgid "Mark as Done"
+msgstr ""
+
+#. module: mrp_productivity_employee
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_mrp_workcenter_productivity__open_hours
+msgid "Open Hours"
+msgstr ""
+
+#. module: mrp_productivity_employee
+#: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.oee_search_view
+msgid "Opened"
 msgstr ""
 
 #. module: mrp_productivity_employee
@@ -134,6 +174,12 @@ msgid "Production Depart."
 msgstr ""
 
 #. module: mrp_productivity_employee
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_mrp_workcenter_productivity__reported_amount
+#: model:ir.model.fields,field_description:mrp_productivity_employee.field_wiz_update_workcenter_productivity__reported_amount
+msgid "Reported Amount"
+msgstr ""
+
+#. module: mrp_productivity_employee
 #: model:ir.model.fields.selection,name:mrp_productivity_employee.selection__wiz_update_workcenter_productivity__action_type__start
 #: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.wiz_update_workcenter_productivity_form_view
 msgid "Start"
@@ -151,6 +197,25 @@ msgstr ""
 msgid ""
 "The work order %(workorder_name)s, is already stopped or finished for the "
 "employee %(employe_name)s"
+msgstr ""
+
+#. module: mrp_productivity_employee
+#: model:ir.actions.act_window,name:mrp_productivity_employee.action_wiz_employee_time_tracking
+#: model:ir.ui.menu,name:mrp_productivity_employee.menu_wiz_employee_time_tracking
+#: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.mrp_workcenter_productivity_time_tracking_tree_view
+#: model_terms:ir.ui.view,arch_db:mrp_productivity_employee.wiz_employee_time_tracking_form_view
+msgid "Time Tracking"
+msgstr ""
+
+#. module: mrp_productivity_employee
+#. odoo-python
+#: code:addons/mrp_productivity_employee/wizard/wiz_employee_time_tracking.py:0
+msgid "Time Tracking: %s"
+msgstr ""
+
+#. module: mrp_productivity_employee
+#: model:ir.model,name:mrp_productivity_employee.model_wiz_employee_time_tracking
+msgid "Wizard for employee time tracking"
 msgstr ""
 
 #. module: mrp_productivity_employee
