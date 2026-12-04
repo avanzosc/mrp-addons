@@ -23,6 +23,9 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
     loss_id = fields.Many2one(
         string="Loss Reason", comodel_name="mrp.workcenter.productivity.loss"
     )
+    reported_amount = fields.Float(
+        digits="Product Unit of Measure", default=0.0, copy=False
+    )
 
     @api.model
     def default_get(self, fields):
@@ -82,9 +85,15 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
                 and x.date_start
                 and not x.date_end
             )
-            if another_worker:
-                line.date_end = fields.Datetime.now()
-            else:
+            line.write(
+                {
+                    "date_end": fields.Datetime.now(),
+                    "reported_amount": self.reported_amount,
+                }
+            )
+            if not another_worker:
                 self.workorder_id.with_context(
-                    from_wizard_button_finish=True, default_employee_id=self.employee_id
+                    from_wizard_button_finish=True,
+                    default_employee_id=self.employee_id,
+                    reported_amount=self.reported_amount,
                 ).button_finish()

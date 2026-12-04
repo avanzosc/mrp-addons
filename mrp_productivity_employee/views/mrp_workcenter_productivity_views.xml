@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+  <record id="oee_tree_view" model="ir.ui.view">
+    <field name="model">mrp.workcenter.productivity</field>
+    <field name="inherit_id" ref="mrp.oee_tree_view" />
+    <field name="arch" type="xml">
+      <field name="user_id" position="after">
+        <field name="employee_id" optional="show" />
+        <field name="reported_amount" optional="show" />
+        <field name="open_hours" optional="show" widget="float_time" />
+      </field>
+    </field>
+  </record>
+
+  <record id="oee_search_view" model="ir.ui.view">
+    <field name="model">mrp.workcenter.productivity</field>
+    <field name="inherit_id" ref="mrp.oee_search_view" />
+    <field name="arch" type="xml">
+      <field name="workcenter_id" position="before">
+        <field name="employee_id" optional="show" />
+      </field>
+      <filter name="availability" position="before">
+        <filter name="opened" string="Opened" domain="[('date_end','=', False)]" />
+        <filter name="closed" string="Closed" domain="[('date_end','!=', False)]" />
+        <separator />
+      </filter>
+      <filter name="user" position="after">
+        <filter
+          string="Employee"
+          name="group-employee"
+          context="{'group_by': 'employee_id'}"
+        />
+      </filter>
+    </field>
+  </record>
+
+  <record id="mrp_workcenter_productivity_time_tracking_tree_view" model="ir.ui.view">
+    <field name="name">mrp.workcenter.productivity.time.tracking.list</field>
+    <field name="model">mrp.workcenter.productivity</field>
+    <field name="priority">99</field>
+    <field name="arch" type="xml">
+      <list string="Time Tracking" create="0">
+        <field name="employee_id" />
+        <field name="production_id" />
+        <field name="workorder_id" />
+        <field name="workcenter_id" />
+        <field name="date_start" />
+        <field name="date_end" />
+        <field name="open_hours" widget="float_time" />
+        <field name="reported_amount" />
+        <field name="loss_id" optional="show" />
+        <field name="company_id" groups="base.group_multi_company" optional="show" />
+        <button
+          name="action_finish_time_tracking"
+          type="object"
+          string="Mark as Done"
+          icon="fa-check"
+          class="btn-primary"
+          invisible="not workorder_id or date_end"
+        />
+      </list>
+    </field>
+  </record>
+</odoo>
