@@ -5,21 +5,55 @@
     <field name="model">wiz.update.workcenter.productivity</field>
     <field name="arch" type="xml">
       <form>
-        <group>
-          <field name="workorder_id" invisible="1" />
-          <field name="action_type" invisible="1" />
-          <field name="allowed_employee_ids" invisible="1" />
-          <field
-            name="employee_id"
-            required="1"
-            domain="[('id', 'in', allowed_employee_ids)]"
-            options="{'no_create': True}"
-          />
-          <field
-            name="loss_id"
-            invisible="action_type != 'start'"
-            required="action_type == 'start'"
-          />
+        <group colspan="6" col="12">
+          <group colspan="4">
+            <field name="workorder_id" invisible="1" />
+            <field name="action_type" invisible="1" />
+            <field name="allowed_employee_ids" invisible="1" />
+            <field
+              name="qty_producing"
+              invisible="action_type not in ('finish', 'pause')"
+              readonly="1"
+            />
+          </group>
+          <group colspan="4">
+            <field
+              name="total_reported_wo"
+              invisible="action_type not in ('finish', 'pause')"
+              readonly="1"
+            />
+          </group>
+          <group colspan="4">
+            <field
+              name="pending_qty"
+              invisible="action_type not in ('finish', 'pause')"
+              readonly="1"
+            />
+          </group>
+        </group>
+
+        <group colspan="6" col="12">
+          <group colspan="4">
+            <field
+              name="employee_id"
+              required="1"
+              domain="[('id', 'in', allowed_employee_ids)]"
+              options="{'no_create': True}"
+            />
+          </group>
+          <group colspan="4">
+            <field
+              name="reported_amount"
+              invisible="action_type not in ('finish', 'pause')"
+            />
+          </group>
+          <group colspan="4">
+            <field
+              name="loss_id"
+              invisible="action_type != 'start'"
+              required="action_type == 'start'"
+            />
+          </group>
         </group>
         <footer>
           <button
