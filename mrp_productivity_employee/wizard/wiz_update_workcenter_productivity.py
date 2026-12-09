@@ -23,6 +23,22 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
     loss_id = fields.Many2one(
         string="Loss Reason", comodel_name="mrp.workcenter.productivity.loss"
     )
+    reported_amount = fields.Float(
+        string="Amount to be communicated to WO",
+        digits="Product Unit of Measure",
+        default=0.0,
+        copy=False,
+    )
+    qty_producing = fields.Float(string="Producing", digits="Product Unit of Measure")
+    total_reported_wo = fields.Float(
+        digits="Product Unit of Measure",
+        copy=False,
+    )
+    pending_qty = fields.Float(
+        string="Pending communication of WO",
+        digits="Product Unit of Measure",
+        copy=False,
+    )
 
     @api.model
     def default_get(self, fields):
@@ -30,6 +46,9 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
         result["workorder_id"] = self.env.context.get("default_workorder_id")
         result["action_type"] = self.env.context.get("default_action_type")
         workorder = self.env["mrp.workorder"].browse(result.get("workorder_id"))
+        result["qty_producing"] = workorder.qty_producing
+        result["total_reported_wo"] = workorder.total_reported_wo
+        result["pending_qty"] = workorder.qty_producing - workorder.total_reported_wo
         imputations = workorder.time_ids.filtered(
             lambda x: x.employee_id and x.date_start and not x.date_end
         )
@@ -71,9 +90,16 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
                 "employe_name": self.employee_id.name,
             }
             raise ValidationError(message)
+        if self.reported_amount > self.pending_qty:
+            message = _(
+                "Amount to be communicated to WO cannot be greater than"
+                " Pending communication of WO."
+            )
+            raise ValidationError(message)
+        line.reported_amount = self.reported_amount
         if self.action_type == "pause":
             self.workorder_id.with_context(
-                from_wizard_button_pending=True, default_employee_id=self.employee_id
+                from_wizard_button_pending=True, employee_id_ctx=self.employee_id.id
             ).button_pending()
         else:
             another_worker = self.workorder_id.time_ids.filtered(
@@ -86,5 +112,5 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
                 line.date_end = fields.Datetime.now()
             else:
                 self.workorder_id.with_context(
-                    from_wizard_button_finish=True, default_employee_id=self.employee_id
+                    from_wizard_button_finish=True, employee_id_ctx=self.employee_id.id
                 ).button_finish()

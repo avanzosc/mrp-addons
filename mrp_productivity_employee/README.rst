@@ -16,6 +16,19 @@ MRP productivity employee
   with the "Work Order", and employees whose department is marked as
   "Production Dept.", can be selected.
 
+* New menu option "Manufacturing > Operations > Time Tracking", placed after
+  "Work Orders". It opens a wizard where an employee must be entered. After
+  pressing "Accept", a list of "Workcenter Productivity" records is shown
+  with the open time records of that employee (records whose "End Date" is
+  empty).
+
+* In this list, the "Reported Amount" field is shown, and each line with a
+  work order has a "Mark as Done" button. This button opens the same wizard
+  used to finish a work order, with the work order and the employee already
+  filled in, so the user only has to enter the reported amount. The time
+  record is closed, and if no other employee is still working on the work
+  order, the work order is finished too.
+
 Bug Tracker
 ===========
 
