@@ -14,6 +14,7 @@ class StockMove(models.Model):
         production = move.production_id
         return bool(
             production
+            and production.show_finished_moves
             and move.product_id == production.product_id
             and not move.scrapped
             and production.state in ACTIVE_STATES
@@ -24,6 +25,7 @@ class StockMove(models.Model):
         production = self.raw_material_production_id
         return bool(
             production
+            and production.show_finished_moves
             and self.state not in ("done", "cancel")
             and production.state in ACTIVE_STATES
         )
@@ -91,6 +93,9 @@ class StockMove(models.Model):
     def action_show_details(self):
         self.ensure_one()
         action = super().action_show_details()
+        production = self.production_id or self.raw_material_production_id
+        if production and not production.show_finished_moves:
+            return action
         action["target"] = "current"
         ctx = action.setdefault("context", {})
 
@@ -130,7 +135,7 @@ class StockMove(models.Model):
     def _compute_forecast_information(self):
         res = super()._compute_forecast_information()
         for move in self.filtered(
-            lambda m: m.raw_material_production_id
+            lambda m: m.raw_material_production_id.show_finished_moves
             and m.state in ("assigned", "partially_available")
             and float_compare(
                 m.quantity,
@@ -152,7 +157,7 @@ class StockMove(models.Model):
         res = super()._compute_display_assign_serial()
         for move in self.filtered(
             lambda m: m.product_id.tracking == "serial"
-            and m.production_id
+            and m.production_id.show_finished_moves
             and m.production_id.product_id == m.product_id
         ):
             move.display_assign_serial = True

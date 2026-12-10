@@ -22,6 +22,9 @@ class MrpProduction(models.Model):
     manual_last_manufactured_lot = fields.Char(
         copy=False,
     )
+    show_finished_moves = fields.Boolean(
+        related="picking_type_id.show_finished_moves",
+    )
 
     @api.depends("product_id", "manual_last_manufactured_lot")
     def _compute_last_manufactured_lot(self):
@@ -39,7 +42,8 @@ class MrpProduction(models.Model):
                 value if value != real_lot else False
             )
             if (
-                production.state in ACTIVE_STATES
+                production.show_finished_moves
+                and production.state in ACTIVE_STATES
                 and production.product_id.tracking == "serial"
             ):
                 production.with_context(
@@ -77,18 +81,21 @@ class MrpProduction(models.Model):
 
         res = super().write(vals)
 
-        if "qty_producing" not in vals and "lot_producing_id" not in vals:
+        productions = self.filtered("show_finished_moves")
+        if not productions or (
+            "qty_producing" not in vals and "lot_producing_id" not in vals
+        ):
             return res
 
         ctx = self.env.context
 
         if not ctx.get("skip_action_assign"):
-            self.with_context(skip_action_assign=True).action_assign()
+            productions.with_context(skip_action_assign=True).action_assign()
 
         if ctx.get("skip_qty_producing_sync"):
             return res
 
-        active = self.filtered(lambda p: p.state in ACTIVE_STATES)
+        active = productions.filtered(lambda p: p.state in ACTIVE_STATES)
 
         for production in active.filtered(lambda p: p.product_id.tracking == "serial"):
             production.with_context(
@@ -126,7 +133,9 @@ class MrpProduction(models.Model):
 
     def action_confirm(self):
         res = super().action_confirm()
-        for production in self.filtered(lambda p: p.product_id.tracking == "serial"):
+        for production in self.filtered(
+            lambda p: p.show_finished_moves and p.product_id.tracking == "serial"
+        ):
             production.with_context(skip_qty_producing_sync=True).write(
                 {"qty_producing": production.product_qty}
             )
@@ -135,7 +144,7 @@ class MrpProduction(models.Model):
 
     @api.onchange("qty_producing", "lot_producing_id")
     def _onchange_producing(self):
-        if self.product_id.tracking == "serial":
+        if self.show_finished_moves and self.product_id.tracking == "serial":
             self.sudo()._set_qty_producing(False)
             return
         return super()._onchange_producing()
@@ -143,7 +152,8 @@ class MrpProduction(models.Model):
     @api.onchange("lot_producing_id")
     def _onchange_lot_producing_id_warning(self):
         if (
-            self._origin.id
+            self.show_finished_moves
+            and self._origin.id
             and self.lot_producing_id
             and self._origin.lot_producing_id != self.lot_producing_id
         ):
@@ -162,7 +172,7 @@ class MrpProduction(models.Model):
             }
 
     def button_mark_done(self):
-        for production in self:
+        for production in self.filtered("show_finished_moves"):
             finished_move = production.move_finished_ids.filtered(
                 lambda m, p=production: m.product_id == p.product_id
             )
@@ -220,7 +230,7 @@ class MrpProduction(models.Model):
 
         res = super().button_mark_done()
 
-        for production in self:
+        for production in self.filtered("show_finished_moves"):
             if production.qty_produced > production.product_qty:
                 production.product_qty = production.qty_produced
 
@@ -260,11 +270,13 @@ class MrpProduction(models.Model):
         )
 
     def _set_qty_producing(self, pick_manual_consumption_moves=True):
-        serial_productions = self.filtered(lambda p: p.product_id.tracking == "serial")
+        serial_productions = self.filtered(
+            lambda p: p.show_finished_moves and p.product_id.tracking == "serial"
+        )
         other_productions = self - serial_productions
 
         if other_productions:
-            for production in other_productions:
+            for production in other_productions.filtered("show_finished_moves"):
                 production.move_raw_ids.filtered(self._is_wo_auto_picked).write(
                     {"picked": False}
                 )
@@ -328,7 +340,9 @@ class MrpProduction(models.Model):
             set_consumed_qty=set_consumed_qty,
         )
         for production in (all_productions - self).filtered(
-            lambda p: p.product_id.tracking == "serial" and p.state in ACTIVE_STATES
+            lambda p: p.show_finished_moves
+            and p.product_id.tracking == "serial"
+            and p.state in ACTIVE_STATES
         ):
             production.with_context(skip_qty_producing_sync=True).write(
                 {"qty_producing": production.product_qty}
@@ -337,7 +351,10 @@ class MrpProduction(models.Model):
         return all_productions
 
     def action_assign(self):
-        for production in self:
+        standard_productions = self.filtered(lambda p: not p.show_finished_moves)
+        if standard_productions:
+            super(MrpProduction, standard_productions).action_assign()
+        for production in self - standard_productions:
             raw_moves = production.move_raw_ids.filtered(
                 lambda m: m.state not in ("done", "cancel")
             )
@@ -527,7 +544,7 @@ class MrpProduction(models.Model):
         }
 
     def _prepare_finished_extra_vals(self):
-        if self.product_id.tracking == "lot":
+        if self.show_finished_moves and self.product_id.tracking == "lot":
             return {}
         return super()._prepare_finished_extra_vals()
 

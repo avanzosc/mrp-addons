@@ -4,11 +4,13 @@
     <field name="inherit_id" ref="mrp.mrp_production_form_view" />
     <field name="arch" type="xml">
       <xpath expr="//div[@name='button_box']" position="inside">
+        <field name="show_finished_moves" invisible="1" />
         <button
           class="oe_stat_button"
           name="action_show_finished_move_lines"
           type="object"
           icon="fa-check"
+          invisible="not show_finished_moves"
         >
           <div class="o_field_widget o_stat_info">
             <span class="o_stat_text">Finished Moves</span>
@@ -19,6 +21,7 @@
           name="action_show_finished_move_lines_result_packages"
           type="object"
           icon="fa-archive"
+          invisible="not show_finished_moves"
         >
           <div class="o_field_widget o_stat_info">
             <span class="o_stat_text">Result Packages</span>
@@ -27,28 +30,47 @@
       </xpath>
 
       <xpath expr="//label[@for='bom_id']" position="before">
-        <field name="qty_produced" string="Produced" readonly="1" />
+        <field
+          name="qty_produced"
+          string="Produced"
+          readonly="1"
+          invisible="not show_finished_moves"
+        />
         <field
           name="last_manufactured_lot"
           readonly="state in ('done', 'cancel')"
-          invisible="product_tracking != 'serial'"
+          invisible="product_tracking != 'serial' or not show_finished_moves"
         />
       </xpath>
 
       <xpath expr="//button[@name='action_generate_serial']" position="attributes">
         <attribute
-          name="confirm"
-        >Changing the lot will reassign it on all finished move lines that do not have a manually set different lot. Continue?</attribute>
+          name="invisible"
+        >product_tracking in ('none', False) or lot_producing_id or show_finished_moves</attribute>
+      </xpath>
+      <xpath expr="//button[@name='action_generate_serial']" position="after">
+        <button
+          name="action_generate_serial"
+          type="object"
+          class="btn btn-primary fa fa-plus-square-o"
+          aria-label="Creates a new serial/lot number"
+          title="Creates a new serial/lot number"
+          role="img"
+          invisible="product_tracking in ('none', False) or lot_producing_id or not show_finished_moves"
+          confirm="Changing the lot will reassign it on all finished move lines that do not have a manually set different lot. Continue?"
+        />
       </xpath>
 
       <xpath expr="//field[@name='lot_producing_id']" position="attributes">
-        <attribute name="readonly">state in ('done', 'cancel')</attribute>
+        <attribute
+          name="readonly"
+        >show_finished_moves and state in ('done', 'cancel')</attribute>
       </xpath>
 
       <xpath expr="//label[@for='lot_producing_id']" position="attributes">
         <attribute
           name="invisible"
-        >state == 'draft' or product_tracking != 'lot'</attribute>
+        >state == 'draft' or product_tracking in ('none', False) or (product_tracking == 'serial' and show_finished_moves)</attribute>
       </xpath>
       <xpath
         expr="//field[@name='lot_producing_id']/ancestor::div[contains(@class, 'o_row')]"
@@ -56,11 +78,11 @@
       >
         <attribute
           name="invisible"
-        >state == 'draft' or product_tracking != 'lot'</attribute>
+        >state == 'draft' or product_tracking in ('none', False) or (product_tracking == 'serial' and show_finished_moves)</attribute>
       </xpath>
 
       <page name="miscellaneous" position="after">
-        <page string="Finished Moves">
+        <page string="Finished Moves" invisible="not show_finished_moves">
           <field
             name="move_finished_ids"
             context="{'list_view_ref': 'stock.view_move_tree'}"
