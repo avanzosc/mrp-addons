@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-21 09:00+0000\n"
-"PO-Revision-Date: 2026-05-21 09:00+0000\n"
+"POT-Creation-Date: 2026-12-10 09:29+0000\n"
+"PO-Revision-Date: 2026-12-10 09:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -61,6 +61,9 @@ msgid "Finished Move Lines"
 msgstr "Líneas de movimientos terminados"
 
 #. module: mrp_show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_workorder__show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_stock_picking_type__show_finished_moves
 #: model_terms:ir.ui.view,arch_db:mrp_show_finished_moves.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp_show_finished_moves.mrp_production_workorder_form_view_inherit
 msgid "Finished Moves"
@@ -69,30 +72,25 @@ msgstr "Movimientos terminados"
 #. module: mrp_show_finished_moves
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production_qty_warning__id
 msgid "ID"
+msgstr "ID"
+
+#. module: mrp_show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_production__show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_workorder__show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_stock_picking_type__show_finished_moves
+msgid ""
+"If checked, manufacturing orders of this operation type manage their "
+"finished product lines from the Finished Moves tab. If unchecked, they work "
+"as standard Odoo."
 msgstr ""
+"Si está marcado, las órdenes de fabricación de este tipo de operación "
+"gestionan sus líneas de producto terminado desde la pestaña Movimientos "
+"terminados. Si no está marcado, funcionan como el estándar de Odoo."
 
 #. module: mrp_show_finished_moves
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__last_manufactured_lot
 msgid "Last Manufactured Lot"
 msgstr "Último lote fabricado"
-
-#. module: mrp_show_finished_moves
-#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__manual_last_manufactured_lot
-msgid "Manual Last Manufactured Lot"
-msgstr "Último lote fabricado manual"
-
-#. module: mrp_show_finished_moves
-#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_production__last_manufactured_lot
-msgid ""
-"Serial numbers are generated starting from this value plus one. Changing "
-"it on a confirmed manufacturing order regenerates the finished serial "
-"numbers that are not done. Clear it to use the last manufactured lot "
-"again."
-msgstr ""
-"Los números de serie se generan a partir de este valor más uno. Cambiarlo "
-"en una orden de fabricación confirmada regenera los números de serie del "
-"producto terminado que no estén hechos. Vacíelo para volver a usar el "
-"último lote fabricado."
 
 #. module: mrp_show_finished_moves
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production_qty_warning__write_uid
@@ -103,6 +101,11 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production_qty_warning__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
+
+#. module: mrp_show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__manual_last_manufactured_lot
+msgid "Manual Last Manufactured Lot"
+msgstr "Último lote fabricado manual"
 
 #. module: mrp_show_finished_moves
 #: model:ir.model,name:mrp_show_finished_moves.model_mrp_production
@@ -124,6 +127,11 @@ msgstr "No, continuar editando"
 #: code:addons/mrp_show_finished_moves/models/mrp_production.py:0
 msgid "No, review data first"
 msgstr "No, revisar datos primero"
+
+#. module: mrp_show_finished_moves
+#: model:ir.model,name:mrp_show_finished_moves.model_stock_picking_type
+msgid "Picking Type"
+msgstr "Tipo de albarán"
 
 #. module: mrp_show_finished_moves
 #: model_terms:ir.ui.view,arch_db:mrp_show_finished_moves.mrp_production_form_view
@@ -191,6 +199,18 @@ msgid "Result Packages"
 msgstr "Paquetes de destino"
 
 #. module: mrp_show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_production__last_manufactured_lot
+msgid ""
+"Serial numbers are generated starting from this value plus one. Changing it "
+"on a confirmed manufacturing order regenerates the finished serial numbers "
+"that are not done. Clear it to use the last manufactured lot again."
+msgstr ""
+"Los números de serie se generan a partir de este valor más uno. Cambiarlo en"
+" una orden de fabricación confirmada regenera los números de serie del "
+"producto terminado que no estén hechos. Vacíelo para volver a usar el último"
+" lote fabricado."
+
+#. module: mrp_show_finished_moves
 #: model_terms:ir.ui.view,arch_db:mrp_show_finished_moves.view_move_tree
 msgid "Show Details"
 msgstr "Mostrar detalles"
@@ -208,9 +228,7 @@ msgid ""
 "\n"
 "Save the manufacturing order to confirm, or discard to cancel."
 msgstr ""
-"Este cambio reasignará el lote en todas las líneas de movimiento de producto "
-"terminado que no tengan ya un lote diferente establecido manualmente y que no "
-"estén en estado hecho o cancelado.\n"
+"Este cambio reasignará el lote en todas las líneas de movimiento de producto terminado que no tengan ya un lote diferente establecido manualmente y que no estén en estado hecho o cancelado.\n"
 "\n"
 "Guarde la orden de fabricación para confirmar, o descarte para cancelar."
 

@@ -9,6 +9,7 @@
           name="action_show_finished_move_lines"
           type="object"
           icon="fa-check"
+          invisible="not show_finished_moves"
         >
           <div class="o_field_widget o_stat_info">
             <span class="o_stat_text">Finished Moves</span>
@@ -19,6 +20,7 @@
           name="action_show_finished_move_lines_result_packages"
           type="object"
           icon="fa-archive"
+          invisible="not show_finished_moves"
         >
           <div class="o_field_widget o_stat_info">
             <span class="o_stat_text">Result Packages</span>
@@ -27,12 +29,23 @@
       </xpath>
 
       <xpath expr="//field[@name='production_id']" position="after">
-        <field name="qty_producing" string="Producing" readonly="1" />
-        <field name="qty_produced" string="Produced" readonly="1" />
+        <field name="show_finished_moves" invisible="1" />
+        <field
+          name="qty_producing"
+          string="Producing"
+          readonly="1"
+          invisible="not show_finished_moves"
+        />
+        <field
+          name="qty_produced"
+          string="Produced"
+          readonly="1"
+          invisible="not show_finished_moves"
+        />
       </xpath>
 
       <xpath expr="//notebook" position="inside">
-        <page string="Finished Moves">
+        <page string="Finished Moves" invisible="not show_finished_moves">
           <field
             name="move_finished_ids"
             context="{'list_view_ref': 'stock.view_move_tree'}"
