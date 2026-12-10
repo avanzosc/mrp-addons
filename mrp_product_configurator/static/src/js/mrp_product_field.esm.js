@@ -46,6 +46,9 @@ export class MrpProductField extends Many2OneField {
       soDate: serializeDateTime(DateTime.now()),
       edit: true,
       save: async (product) => {
+        if (product.id === production.product_id[0]) {
+          return;
+        }
         await this.props.record.update({
           product_id: [product.id, product.display_name],
         });
