@@ -12,6 +12,9 @@ Manufacturing Usability
 * **Improved Button Visibility**:
   * The “Check Availability” button is now only visible if there are components in a confirmed or partially available state.
   * The “Unreserve” button is only shown when at least one component is fully reserved (assigned).
+* **In Bill of Material Line Form View**: Show "Parent BoM" field.
+* **In Work Order Tree View**: Show "Production State" field.
+* **In Work Order Search View**: Allow searching and grouping by manufacturing order status.
 
 Bug Tracker
 ===========
