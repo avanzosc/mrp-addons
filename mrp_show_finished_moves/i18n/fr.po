@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-21 09:02+0000\n"
-"PO-Revision-Date: 2026-05-21 09:02+0000\n"
+"POT-Creation-Date: 2026-12-10 09:29+0000\n"
+"PO-Revision-Date: 2026-12-10 09:29+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -33,8 +33,8 @@ msgid ""
 "Changing the lot will reassign it on all finished move lines that do not "
 "have a manually set different lot. Continue?"
 msgstr ""
-"Changer le lot le réassignera sur toutes les lignes de mouvement terminé "
-"qui n'ont pas de lot différent défini manuellement. Continuer ?"
+"Changer le lot le réassignera sur toutes les lignes de mouvement terminé qui"
+" n'ont pas de lot différent défini manuellement. Continuer ?"
 
 #. module: mrp_show_finished_moves
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production_qty_warning__create_uid
@@ -61,6 +61,9 @@ msgid "Finished Move Lines"
 msgstr "Lignes de mouvements terminés"
 
 #. module: mrp_show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_workorder__show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_stock_picking_type__show_finished_moves
 #: model_terms:ir.ui.view,arch_db:mrp_show_finished_moves.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp_show_finished_moves.mrp_production_workorder_form_view_inherit
 msgid "Finished Moves"
@@ -69,30 +72,25 @@ msgstr "Mouvements terminés"
 #. module: mrp_show_finished_moves
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production_qty_warning__id
 msgid "ID"
+msgstr "ID"
+
+#. module: mrp_show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_production__show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_workorder__show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_stock_picking_type__show_finished_moves
+msgid ""
+"If checked, manufacturing orders of this operation type manage their "
+"finished product lines from the Finished Moves tab. If unchecked, they work "
+"as standard Odoo."
 msgstr ""
+"Si coché, les ordres de fabrication de ce type d'opération gèrent leurs "
+"lignes de produit fini depuis l'onglet Mouvements terminés. Si décoché, "
+"ils fonctionnent comme le standard d'Odoo."
 
 #. module: mrp_show_finished_moves
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__last_manufactured_lot
 msgid "Last Manufactured Lot"
 msgstr "Dernier lot fabriqué"
-
-#. module: mrp_show_finished_moves
-#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__manual_last_manufactured_lot
-msgid "Manual Last Manufactured Lot"
-msgstr "Dernier lot fabriqué manuel"
-
-#. module: mrp_show_finished_moves
-#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_production__last_manufactured_lot
-msgid ""
-"Serial numbers are generated starting from this value plus one. Changing "
-"it on a confirmed manufacturing order regenerates the finished serial "
-"numbers that are not done. Clear it to use the last manufactured lot "
-"again."
-msgstr ""
-"Les numéros de série sont générés à partir de cette valeur plus un. La "
-"modifier sur un ordre de fabrication confirmé régénère les numéros de "
-"série du produit fini qui ne sont pas terminés. Videz-la pour réutiliser "
-"le dernier lot fabriqué."
 
 #. module: mrp_show_finished_moves
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production_qty_warning__write_uid
@@ -103,6 +101,11 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production_qty_warning__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
+
+#. module: mrp_show_finished_moves
+#: model:ir.model.fields,field_description:mrp_show_finished_moves.field_mrp_production__manual_last_manufactured_lot
+msgid "Manual Last Manufactured Lot"
+msgstr "Dernier lot fabriqué manuel"
 
 #. module: mrp_show_finished_moves
 #: model:ir.model,name:mrp_show_finished_moves.model_mrp_production
@@ -124,6 +127,11 @@ msgstr "Non, continuer l’édition"
 #: code:addons/mrp_show_finished_moves/models/mrp_production.py:0
 msgid "No, review data first"
 msgstr "Non, vérifier les données d’abord"
+
+#. module: mrp_show_finished_moves
+#: model:ir.model,name:mrp_show_finished_moves.model_stock_picking_type
+msgid "Picking Type"
+msgstr "Type de transfert"
 
 #. module: mrp_show_finished_moves
 #: model_terms:ir.ui.view,arch_db:mrp_show_finished_moves.mrp_production_form_view
@@ -191,6 +199,18 @@ msgid "Result Packages"
 msgstr "Colis de destination"
 
 #. module: mrp_show_finished_moves
+#: model:ir.model.fields,help:mrp_show_finished_moves.field_mrp_production__last_manufactured_lot
+msgid ""
+"Serial numbers are generated starting from this value plus one. Changing it "
+"on a confirmed manufacturing order regenerates the finished serial numbers "
+"that are not done. Clear it to use the last manufactured lot again."
+msgstr ""
+"Les numéros de série sont générés à partir de cette valeur plus un. La "
+"modifier sur un ordre de fabrication confirmé régénère les numéros de série "
+"du produit fini qui ne sont pas terminés. Videz-la pour réutiliser le "
+"dernier lot fabriqué."
+
+#. module: mrp_show_finished_moves
 #: model_terms:ir.ui.view,arch_db:mrp_show_finished_moves.view_move_tree
 msgid "Show Details"
 msgstr "Afficher les détails"
@@ -208,9 +228,7 @@ msgid ""
 "\n"
 "Save the manufacturing order to confirm, or discard to cancel."
 msgstr ""
-"Ce changement réassignera le lot sur toutes les lignes de mouvement de "
-"produit fini qui n'ont pas déjà un lot différent défini manuellement et qui "
-"ne sont pas en état terminé ou annulé.\n"
+"Ce changement réassignera le lot sur toutes les lignes de mouvement de produit fini qui n'ont pas déjà un lot différent défini manuellement et qui ne sont pas en état terminé ou annulé.\n"
 "\n"
 "Enregistrez l'ordre de fabrication pour confirmer, ou annulez pour ignorer."
 

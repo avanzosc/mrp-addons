@@ -1,10 +1,12 @@
 # Copyright 2025 Lucía Echeverría - AvanzOSC
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
-from odoo import _, models
+from odoo import _, fields, models
 
 
 class MrpWorkorder(models.Model):
     _inherit = "mrp.workorder"
+
+    show_finished_moves = fields.Boolean(related="production_id.show_finished_moves")
 
     def _finished_move_lines_action(self, name, res_model, domain):
         return {
