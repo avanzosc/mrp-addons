@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="mrp_production_workorder_tree_editable_view" model="ir.ui.view">
+    <field name="model">mrp.workorder</field>
+    <field name="inherit_id" ref="mrp.mrp_production_workorder_tree_editable_view" />
+    <field name="arch" type="xml">
+      <field name="sequence" position="after">
+        <field name="is_last_workorder" optional="hide" />
+      </field>
+      <field name="total_reported_wo" position="after">
+        <field name="total_reported_sequence" optional="show" />
+      </field>
+    </field>
+  </record>
+
+  <record id="mrp_production_workorder_form_view_inherit" model="ir.ui.view">
+    <field name="model">mrp.workorder</field>
+    <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit" />
+    <field name="arch" type="xml">
+      <xpath expr="//header/field[@name='state']" position="before">
+        <field name="material_control_by_operation" invisible="1" />
+        <field name="production_show_produce_all" invisible="1" />
+        <button
+          name="button_mark_production_done"
+          type="object"
+          string="Produce All"
+          class="oe_highlight"
+          invisible="not material_control_by_operation or not is_last_workorder or not production_show_produce_all"
+        />
+      </xpath>
+      <xpath expr="//sheet/group/group/field[@name='name']" position="after">
+        <field name="is_last_workorder" />
+      </xpath>
+    </field>
+  </record>
+</odoo>
