@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="mrp_production_workorder_tree_editable_view" model="ir.ui.view">
+    <field name="model">mrp.workorder</field>
+    <field name="inherit_id" ref="mrp.mrp_production_workorder_tree_editable_view" />
+    <field name="arch" type="xml">
+      <field name="sequence" position="after">
+        <field name="material_control_by_operation" column_invisible="True" />
+        <field name="production_reported_quantity_complete" column_invisible="True" />
+        <field
+          name="is_last_workorder"
+          optional="hide"
+          invisible="not material_control_by_operation"
+        />
+      </field>
+      <field name="total_reported_wo" position="after">
+        <field
+          name="total_reported_sequence"
+          optional="show"
+          invisible="not material_control_by_operation"
+        />
+      </field>
+    </field>
+  </record>
+
+  <record id="mrp_production_workorder_tree_editable_view_finish" model="ir.ui.view">
+    <field name="model">mrp.workorder</field>
+    <field
+      name="inherit_id"
+      ref="mrp_productivity_employee.mrp_production_workorder_tree_editable_view"
+    />
+    <field name="arch" type="xml">
+      <button name="button_finish" position="attributes">
+        <attribute
+          name="invisible"
+          separator=" or "
+          add="material_control_by_operation"
+        />
+      </button>
+      <button name="button_finish" position="after">
+        <button
+          name="button_finish"
+          type="object"
+          title="Done"
+          class="btn-success px-2"
+          icon="fa-check"
+          groups="mrp_workorder_quantities.group_close_last_workorder"
+          invisible="state == 'done' or not material_control_by_operation or not is_last_workorder or not production_reported_quantity_complete"
+        />
+      </button>
+    </field>
+  </record>
+
+  <record id="mrp_production_workorder_form_view_inherit" model="ir.ui.view">
+    <field name="model">mrp.workorder</field>
+    <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit" />
+    <field name="arch" type="xml">
+      <xpath expr="//header/field[@name='state']" position="before">
+        <field name="material_control_by_operation" invisible="1" />
+        <field name="production_reported_quantity_complete" invisible="1" />
+        <field name="production_show_produce" invisible="1" />
+        <field name="production_show_produce_all" invisible="1" />
+        <button
+          name="button_mark_production_done"
+          type="object"
+          string="Produce"
+          class="oe_highlight"
+          invisible="not material_control_by_operation or not is_last_workorder or not production_show_produce"
+        />
+        <button
+          name="button_mark_production_done"
+          type="object"
+          string="Produce All"
+          class="oe_highlight"
+          invisible="not material_control_by_operation or not is_last_workorder or not production_show_produce_all"
+        />
+      </xpath>
+      <xpath expr="//sheet/group/group/field[@name='name']" position="after">
+        <field name="is_last_workorder" invisible="not material_control_by_operation" />
+      </xpath>
+    </field>
+  </record>
+
+  <record id="mrp_production_workorder_form_view_inherit_finish" model="ir.ui.view">
+    <field name="model">mrp.workorder</field>
+    <field
+      name="inherit_id"
+      ref="mrp_productivity_employee.mrp_production_workorder_form_view_inherit2"
+    />
+    <field name="arch" type="xml">
+      <button name="button_finish" position="attributes">
+        <attribute
+          name="invisible"
+          separator=" or "
+          add="material_control_by_operation"
+        />
+      </button>
+      <button name="button_finish" position="after">
+        <button
+          name="button_finish"
+          type="object"
+          string="Done"
+          class="btn-success"
+          groups="mrp_workorder_quantities.group_close_last_workorder"
+          invisible="state == 'done' or not material_control_by_operation or not is_last_workorder or not production_reported_quantity_complete"
+        />
+      </button>
+    </field>
+  </record>
+</odoo>
