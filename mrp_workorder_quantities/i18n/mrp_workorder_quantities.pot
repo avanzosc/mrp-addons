@@ -1,0 +1,130 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mrp_workorder_quantities
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 07:51+0000\n"
+"PO-Revision-Date: 2026-12-11 07:51+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_mrp_production__last_workorder_reported_quantity
+msgid "Last WO Reported Quantity"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_mrp_workorder__is_last_workorder
+msgid "Last Work Order"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model,name:mrp_workorder_quantities.model_mrp_production
+msgid "Manufacturing Order"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_mrp_production__material_control_by_operation
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_mrp_workorder__material_control_by_operation
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_stock_picking_type__material_control_by_operation
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_wiz_update_workcenter_productivity__material_control_by_operation
+msgid "Material Control by Operation"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_mrp_production__pending_producing_quantity
+msgid "Pending Producing Quantity"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model,name:mrp_workorder_quantities.model_stock_picking_type
+msgid "Picking Type"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_wiz_update_workcenter_productivity__previous_workorder_id
+msgid "Previous Work Order"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model_terms:ir.ui.view,arch_db:mrp_workorder_quantities.mrp_production_workorder_form_view_inherit
+msgid "Produce All"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_mrp_workorder__production_show_produce_all
+msgid "Show Produce All"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,help:mrp_workorder_quantities.field_mrp_workorder__production_show_produce_all
+msgid "Technical field to check if produce all button can be shown"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#. odoo-python
+#: code:addons/mrp_workorder_quantities/models/mrp_workorder.py:0
+msgid ""
+"The total reported in work order %(workorder)s with sequence %(sequence)s "
+"(%(quantity)s %(unit)s) cannot be greater than the quantity being produced "
+"(%(qty_producing)s %(unit)s)."
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#. odoo-python
+#: code:addons/mrp_workorder_quantities/models/mrp_workorder.py:0
+msgid ""
+"The total reported in work order %(workorder)s with sequence %(sequence)s "
+"(%(quantity)s %(unit)s) cannot be greater than the total reported in the "
+"previous work order %(previous_workorder)s with sequence "
+"%(previous_sequence)s (%(previous_quantity)s %(unit)s)."
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_wiz_update_workcenter_productivity__previous_workorder_reported_quantity
+msgid "Total Reported Previous WOs"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model.fields,field_description:mrp_workorder_quantities.field_mrp_workorder__total_reported_sequence
+msgid "Total Reported WOs"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model,name:mrp_workorder_quantities.model_wiz_update_workcenter_productivity
+msgid "Wizard for update workcenter productivity"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model,name:mrp_workorder_quantities.model_mrp_workorder
+msgid "Work Order"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#: model:ir.model,name:mrp_workorder_quantities.model_mrp_workcenter_productivity
+msgid "Workcenter Productivity Log"
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#. odoo-python
+#: code:addons/mrp_workorder_quantities/models/mrp_production.py:0
+msgid ""
+"You cannot change the quantity being produced or the quantity to produce of "
+"manufacturing order %(production)s because work order %(workorder)s is "
+"finished."
+msgstr ""
+
+#. module: mrp_workorder_quantities
+#. odoo-python
+#: code:addons/mrp_workorder_quantities/models/mrp_workorder.py:0
+msgid ""
+"You cannot change the reported quantities of manufacturing order "
+"%(production)s because it is done or cancelled."
+msgstr ""
