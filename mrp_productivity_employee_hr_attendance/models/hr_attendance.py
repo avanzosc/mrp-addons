@@ -1,10 +1,23 @@
 # Copyright 2026 Alfredo de la Fuente - AvanzOSC
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
-from odoo import api, models
+from odoo import api, fields, models
 
 
 class HrAttendance(models.Model):
     _inherit = "hr.attendance"
+
+    automatic_creation = fields.Boolean(
+        readonly=True,
+        copy=False,
+        help="The attendance was created automatically by a work order time "
+        "tracking movement.",
+    )
+    automatic_modification = fields.Boolean(
+        readonly=True,
+        copy=False,
+        help="The attendance was modified automatically by a work order time "
+        "tracking movement.",
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -32,6 +45,7 @@ class HrAttendance(models.Model):
                         ("workorder_id", "!=", False),
                         ("employee_id", "=", attendance.employee_id.id),
                         ("date_end", "=", False),
+                        ("date_start", "<", attendance.check_out),
                     ]
                 )
             )

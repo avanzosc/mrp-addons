@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+  <record id="view_attendance_tree" model="ir.ui.view">
+    <field name="model">hr.attendance</field>
+    <field name="inherit_id" ref="hr_attendance.view_attendance_tree" />
+    <field name="arch" type="xml">
+      <field name="worked_hours" position="after">
+        <field name="automatic_creation" optional="show" />
+        <field name="automatic_modification" optional="show" />
+      </field>
+    </field>
+  </record>
+
+  <record id="hr_attendance_view_form" model="ir.ui.view">
+    <field name="model">hr.attendance</field>
+    <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form" />
+    <field name="arch" type="xml">
+      <field name="check_out" position="after">
+        <field name="automatic_creation" />
+        <field name="automatic_modification" />
+      </field>
+    </field>
+  </record>
+
+  <record id="hr_attendance_view_filter" model="ir.ui.view">
+    <field name="model">hr.attendance</field>
+    <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter" />
+    <field name="arch" type="xml">
+      <filter name="auto_check" position="after">
+        <filter
+          string="Automatic Creation"
+          name="automatic_creation"
+          domain="[('automatic_creation', '=', True)]"
+        />
+        <filter
+          string="Automatic Modification"
+          name="automatic_modification"
+          domain="[('automatic_modification', '=', True)]"
+        />
+      </filter>
+      <filter name="groupby_mode_in" position="after">
+        <filter
+          string="Automatic Creation"
+          name="groupby_automatic_creation"
+          context="{'group_by': 'automatic_creation'}"
+        />
+        <filter
+          string="Automatic Modification"
+          name="groupby_automatic_modification"
+          context="{'group_by': 'automatic_modification'}"
+        />
+      </filter>
+    </field>
+  </record>
+</odoo>
