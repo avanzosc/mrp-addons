@@ -39,6 +39,10 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
         digits="Product Unit of Measure",
         copy=False,
     )
+    all_times_closed = fields.Boolean(
+        string="All time trackings closed",
+        default=False,
+    )
 
     @api.model
     def default_get(self, fields):
@@ -49,6 +53,10 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
         result["qty_producing"] = workorder.qty_producing
         result["total_reported_wo"] = workorder.total_reported_wo
         result["pending_qty"] = workorder.qty_producing - workorder.total_reported_wo
+        result["all_times_closed"] = bool(
+            result.get("action_type") == "finish"
+            and all(time.date_end for time in workorder.time_ids)
+        )
         imputations = workorder.time_ids.filtered(
             lambda x: x.employee_id and x.date_start and not x.date_end
         )
@@ -75,6 +83,14 @@ class WizUpdateWorkcenterProductivity(models.TransientModel):
         ).button_start()
 
     def button_finish(self):
+        if self.action_type == "finish" and all(
+            time.date_end for time in self.workorder_id.time_ids
+        ):
+            return self.workorder_id.with_context(
+                from_wizard_button_finish=True
+            ).button_finish()
+        if not self.employee_id:
+            raise ValidationError(_("You must select an employee."))
         line = self.workorder_id.time_ids.filtered(
             lambda x: x.employee_id
             and x.employee_id == self.employee_id

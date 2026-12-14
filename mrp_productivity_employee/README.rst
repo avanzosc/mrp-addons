@@ -16,6 +16,11 @@ MRP productivity employee
   with the "Work Order", and employees whose department is marked as
   "Production Dept.", can be selected.
 
+* When a work order is finished and all its time tracking records already have
+  an "End Date" (or the work order has no time tracking records), the wizard
+  does not ask for the employee or the "Amount to be communicated to WO".
+  Pressing "Finish" finishes the work order directly.
+
 * New menu option "Manufacturing > Operations > Time Tracking", placed after
   "Work Orders". It opens a wizard where an employee must be entered. After
   pressing "Accept", a list of "Workcenter Productivity" records is shown

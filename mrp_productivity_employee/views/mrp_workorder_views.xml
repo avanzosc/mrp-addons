@@ -29,13 +29,19 @@
     />
     <field name="arch" type="xml">
       <button name="button_start" position="attributes">
-        <attribute name="invisible">state == 'done'</attribute>
+        <attribute
+          name="invisible"
+        >production_state == 'draft' or state == 'done'</attribute>
       </button>
       <button name="button_finish" position="attributes">
-        <attribute name="invisible">state == 'done'</attribute>
+        <attribute
+          name="invisible"
+        >production_state == 'draft' or state == 'done'</attribute>
       </button>
       <button name="button_pending" position="attributes">
-        <attribute name="invisible">state == 'done'</attribute>
+        <attribute
+          name="invisible"
+        >production_state == 'draft' or state == 'done'</attribute>
       </button>
     </field>
   </record>
@@ -45,13 +51,19 @@
     <field name="inherit_id" ref="mrp.mrp_production_workorder_tree_editable_view" />
     <field name="arch" type="xml">
       <button name="button_start" position="attributes">
-        <attribute name="invisible">state == 'done'</attribute>
+        <attribute
+          name="invisible"
+        >production_state == 'draft' or state == 'done'</attribute>
       </button>
       <button name="button_finish" position="attributes">
-        <attribute name="invisible">state == 'done'</attribute>
+        <attribute
+          name="invisible"
+        >production_state == 'draft' or state == 'done'</attribute>
       </button>
       <button name="button_pending" position="attributes">
-        <attribute name="invisible">state == 'done'</attribute>
+        <attribute
+          name="invisible"
+        >production_state == 'draft' or state == 'done'</attribute>
       </button>
       <field name="qty_remaining" position="after">
         <field name="total_reported_wo" optional="show" />

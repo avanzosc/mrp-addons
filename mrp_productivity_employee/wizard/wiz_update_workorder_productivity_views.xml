@@ -10,6 +10,7 @@
             <field name="workorder_id" invisible="1" />
             <field name="action_type" invisible="1" />
             <field name="allowed_employee_ids" invisible="1" />
+            <field name="all_times_closed" invisible="1" />
             <field
               name="qty_producing"
               invisible="action_type not in ('finish', 'pause')"
@@ -36,7 +37,8 @@
           <group colspan="4">
             <field
               name="employee_id"
-              required="1"
+              required="not all_times_closed"
+              invisible="all_times_closed"
               domain="[('id', 'in', allowed_employee_ids)]"
               options="{'no_create': True}"
             />
@@ -44,7 +46,7 @@
           <group colspan="4">
             <field
               name="reported_amount"
-              invisible="action_type not in ('finish', 'pause')"
+              invisible="action_type not in ('finish', 'pause') or all_times_closed"
             />
           </group>
           <group colspan="4">
