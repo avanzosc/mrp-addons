@@ -48,18 +48,22 @@ Serial / Lot Auto-Generation
 * On **confirmation** of a serial-tracked MO, serial numbers are
   auto-generated for the finished move lines starting from the next
   incremented serial after the last manufactured lot.
-* Whenever **qty_producing** or **lot_producing_id** changes on an MO
-  (serial or lot tracking), the finished move lines are automatically
-  regenerated:
+* Whenever **qty_producing** or **lot_producing_id** changes on an MO, the
+  finished move lines are automatically regenerated:
 
   * *Serial products*: one move line per unit, serials incremented
     sequentially.
-  * *Lot products*: a single move line with the current lot and the new
-    quantity.
+  * *Lot and untracked products*: a single move line with the current lot,
+    if any, and the new quantity.
 
 * When the quantity on a finished stock move is edited directly (e.g. from
   the Finished Moves tab), ``qty_producing`` on the MO is kept in sync
-  automatically, and serial/lot lines are regenerated accordingly.
+  automatically and the components are adjusted to it. The finished move
+  lines are kept as edited.
+* Components are reserved as in standard Odoo. Their quantities follow
+  ``qty_producing`` and, when the MO is marked as done, the components not
+  yet consumed are set to the quantity being produced and a lot is
+  generated for lot-tracked products that have none.
 * On **split** (backorder creation), each new MO gets its own serials
   auto-generated from the last manufactured lot.
 * After **marking an MO as done**, backorder MOs refresh their
@@ -78,10 +82,6 @@ Stock Move Improvements
   Lots are created on validation.
 * ``display_assign_serial`` is forced to ``True`` for finished moves of
   serial-tracked products so the assign-serial widget is always available.
-* Raw consumption moves are **auto-picked** when their quantity reaches the
-  expected consumption amount, avoiding manual confirmation steps.
-* Reservation (``action_assign``) is scoped to the qty_producing / product_qty
-  ratio so only the stock needed for the current production run is reserved.
 
 JavaScript Enhancement
 -----------------------

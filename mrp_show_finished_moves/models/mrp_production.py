@@ -3,7 +3,7 @@
 import re
 
 from odoo import _, api, fields, models
-from odoo.tools import float_compare, float_round
+from odoo.tools import float_compare, float_is_zero, float_round
 
 ACTIVE_STATES = {"confirmed", "progress", "to_close"}
 
@@ -38,9 +38,14 @@ class MrpProduction(models.Model):
         for production in self:
             real_lot = production._get_last_manufactured_lot()
             value = (production.last_manufactured_lot or "").strip() or False
+            # Only a value different from the real last done serial is stored,
+            # so clearing the field (or typing the real one) makes the MO follow
+            # the real last manufactured lot again.
             production.manual_last_manufactured_lot = (
                 value if value != real_lot else False
             )
+            # A new starting point means the pending serials are wrong:
+            # regenerate all of them (force) from the new value.
             if (
                 production.show_finished_moves
                 and production.state in ACTIVE_STATES
@@ -68,6 +73,9 @@ class MrpProduction(models.Model):
         return last_line.lot_id.name if last_line else False
 
     def write(self, vals):
+        # Keep the lot name before the write so that, when only the lot changes,
+        # the finished lines that still carry the old (automatic) lot can be
+        # renamed while lines with a lot typed by hand are left untouched.
         old_lot_names = {}
         lot_only_change = "lot_producing_id" in vals and "qty_producing" not in vals
         if lot_only_change:
@@ -89,20 +97,25 @@ class MrpProduction(models.Model):
 
         ctx = self.env.context
 
-        if not ctx.get("skip_action_assign"):
-            productions.with_context(skip_action_assign=True).action_assign()
-
+        # skip_qty_producing_sync is set by the module's own internal writes
+        # (confirmation, split, sync from the finished move...) so that they do
+        # not trigger the finished lines regeneration again.
         if ctx.get("skip_qty_producing_sync"):
             return res
 
         active = productions.filtered(lambda p: p.state in ACTIVE_STATES)
 
+        # Serial: one finished line per unit. Missing serials are added up to
+        # qty_producing; existing ones are kept.
         for production in active.filtered(lambda p: p.product_id.tracking == "serial"):
             production.with_context(
                 skip_qty_producing_sync=True
             )._auto_generate_finished_serials()
 
-        for production in active.filtered(lambda p: p.product_id.tracking == "lot"):
+        # Lot and untracked: a single finished line. A lot change renames the
+        # automatic lines; a quantity change recreates the line with
+        # qty_producing.
+        for production in active.filtered(lambda p: p.product_id.tracking != "serial"):
             if lot_only_change:
                 new_name = (
                     production.lot_producing_id.name
@@ -133,17 +146,22 @@ class MrpProduction(models.Model):
 
     def action_confirm(self):
         res = super().action_confirm()
-        for production in self.filtered(
-            lambda p: p.show_finished_moves and p.product_id.tracking == "serial"
-        ):
+        # In this mode the whole quantity is producing from confirmation, so
+        # the finished lines (one per serial) can be reviewed and edited before
+        # producing.
+        for production in self.filtered("show_finished_moves"):
             production.with_context(skip_qty_producing_sync=True).write(
                 {"qty_producing": production.product_qty}
             )
-            production._auto_generate_finished_serials()
+            if production.product_id.tracking == "serial":
+                production._auto_generate_finished_serials()
         return res
 
     @api.onchange("qty_producing", "lot_producing_id")
     def _onchange_producing(self):
+        # The standard flow for serial products works with one unit and
+        # lot_producing_id. Here each unit has its serial on a finished line,
+        # so the module's _set_qty_producing is called directly.
         if self.show_finished_moves and self.product_id.tracking == "serial":
             self.sudo()._set_qty_producing(False)
             return
@@ -172,6 +190,8 @@ class MrpProduction(models.Model):
             }
 
     def button_mark_done(self):
+        # Before validating, warn when the finished lines do not match
+        # qty_producing or the work orders. The wizard can align them.
         for production in self.filtered("show_finished_moves"):
             finished_move = production.move_finished_ids.filtered(
                 lambda m, p=production: m.product_id == p.product_id
@@ -226,6 +246,25 @@ class MrpProduction(models.Model):
                     no_label=_("No, review data first"),
                 )
 
+        # The standard only fills quantities and the lot at validation when
+        # qty_producing is 0, but here it is set from confirmation. Do it here:
+        # generate the lot if missing and align components and by-products with
+        # qty_producing. The finished move is left as it is, because its lines
+        # are the ones the user reviewed.
+        for production in self.filtered(
+            lambda p: p.show_finished_moves
+            and p.state in ACTIVE_STATES
+            and not float_is_zero(
+                p.qty_producing, precision_rounding=p.product_uom_id.rounding
+            )
+        ):
+            if (
+                production.product_id.tracking == "lot"
+                and not production.lot_producing_id
+            ):
+                production.action_generate_serial()
+            production.with_context(skip_finished_product_move=True).set_qty_producing()
+
         previous_productions = self.procurement_group_id.mrp_production_ids
 
         res = super().button_mark_done()
@@ -234,6 +273,10 @@ class MrpProduction(models.Model):
             if production.qty_produced > production.product_qty:
                 production.product_qty = production.qty_produced
 
+            # Backorders are created during the validation, when the serials
+            # just produced were not done yet. Regenerate their serials from the
+            # updated last manufactured lot. MOs that already existed in the
+            # same procurement group are not touched.
             if not production.procurement_group_id:
                 continue
             backorders = (
@@ -262,6 +305,9 @@ class MrpProduction(models.Model):
 
     @staticmethod
     def _is_wo_auto_picked(move):
+        # Finishing a work order picks its components (standard). Those manual
+        # components were not set by the user, so they are still recalculated
+        # when qty_producing changes.
         return bool(
             move.manual_consumption
             and move.picked
@@ -275,6 +321,8 @@ class MrpProduction(models.Model):
         )
         other_productions = self - serial_productions
 
+        # Lot and untracked products use the standard. Components picked by a
+        # finished work order are unpicked first so they follow qty_producing.
         if other_productions:
             for production in other_productions.filtered("show_finished_moves"):
                 production.move_raw_ids.filtered(self._is_wo_auto_picked).write(
@@ -284,6 +332,11 @@ class MrpProduction(models.Model):
                 pick_manual_consumption_moves
             )
 
+        # Serial products: same logic as the standard _set_qty_producing, but
+        # without forcing qty_producing to 1, since one MO produces several
+        # serials. skip_finished_product_move leaves the finished move alone
+        # when the change comes from its own lines.
+        skip_finished_product_move = self.env.context.get("skip_finished_product_move")
         for production in serial_productions:
             is_waiting = (
                 production.warehouse_id.manufacture_steps != "mrp_one_step"
@@ -298,16 +351,19 @@ class MrpProduction(models.Model):
             moves = production.move_raw_ids.filtered(
                 lambda m, iw=is_waiting: not iw or m.product_id.tracking == "none"
             ) | production.move_finished_ids.filtered(
-                lambda m, prod=production: (
-                    m.product_id != prod.product_id or m.product_id.tracking == "serial"
+                lambda m, prod=production: m.product_id != prod.product_id
+                or (
+                    m.product_id.tracking == "serial" and not skip_finished_product_move
                 )
             )
 
             for move in moves:
-                if (
-                    move.manual_consumption
-                    and move.picked
-                    and not self._is_wo_auto_picked(move)
+                # As in the standard: picked by-products and manual components
+                # picked by the user keep the quantity that was set.
+                is_byproduct = move in production.move_byproduct_ids
+                if move.picked and (
+                    is_byproduct
+                    or (move.manual_consumption and not self._is_wo_auto_picked(move))
                 ):
                     continue
                 if move.sudo()._should_bypass_set_qty_producing():
@@ -320,9 +376,12 @@ class MrpProduction(models.Model):
                 )
                 move._set_quantity_done(new_qty)
 
+                # The finished serial move is never picked here: its serials
+                # are reviewed on its lines.
                 if (
                     (not move.manual_consumption or pick_manual_consumption_moves)
                     and move.quantity
+                    and not is_byproduct
                     and (
                         move.product_id != production.product_id
                         or not move.production_id
@@ -339,65 +398,32 @@ class MrpProduction(models.Model):
             cancel_remaining_qty=cancel_remaining_qty,
             set_consumed_qty=set_consumed_qty,
         )
+        # The new MOs (backorders or split parts) start producing their whole
+        # quantity, like a confirmed MO in this mode.
         for production in (all_productions - self).filtered(
-            lambda p: p.show_finished_moves
-            and p.product_id.tracking == "serial"
-            and p.state in ACTIVE_STATES
+            lambda p: p.show_finished_moves and p.state in ACTIVE_STATES
         ):
             production.with_context(skip_qty_producing_sync=True).write(
                 {"qty_producing": production.product_qty}
             )
-            production._auto_generate_finished_serials()
+            if production.product_id.tracking == "serial":
+                production._auto_generate_finished_serials()
         return all_productions
 
-    def action_assign(self):
-        standard_productions = self.filtered(lambda p: not p.show_finished_moves)
-        if standard_productions:
-            super(MrpProduction, standard_productions).action_assign()
-        for production in self - standard_productions:
-            raw_moves = production.move_raw_ids.filtered(
-                lambda m: m.state not in ("done", "cancel")
-            )
-            if not raw_moves:
-                continue
-
-            qty_producing = production.qty_producing
-            product_qty = production.product_qty
-
-            if not qty_producing or not product_qty:
-                raw_moves._action_assign()
-                continue
-
-            for move in raw_moves:
-                if (
-                    move.manual_consumption
-                    and move.picked
-                    and not self._is_wo_auto_picked(move)
-                ):
-                    continue
-
-                move.move_line_ids.write({"picked": False})
-                move.picked = False
-                move._do_unreserve()
-
-                qty_for_producing = float_round(
-                    move.product_uom_qty * qty_producing / product_qty,
-                    precision_rounding=move.product_uom.rounding,
-                )
-                if (
-                    float_compare(
-                        qty_for_producing,
-                        0,
-                        precision_rounding=move.product_uom.rounding,
-                    )
-                    > 0
-                ):
-                    move._action_assign(force_qty=qty_for_producing)
-        return True
-
     def _sync_qty_producing_from_move(self, new_qty):
+        # Called when the finished move quantity changes (lines added, removed
+        # or edited): qty_producing follows it, and so do components and
+        # by-products. Nothing is done if the quantity is already the same,
+        # which also stops the recursion between both sides.
         self.ensure_one()
+        if not float_compare(
+            new_qty, self.qty_producing, precision_rounding=self.product_uom_id.rounding
+        ):
+            return
         self.write({"qty_producing": new_qty})
+        self.with_context(skip_finished_product_move=True).set_qty_producing()
+        # When the change comes from the finished lines themselves
+        # (skip_serial_regeneration), those lines are kept as they are.
         if not self.env.context.get("skip_serial_regeneration"):
             if self.product_id.tracking == "serial":
                 self._auto_generate_finished_serials()
@@ -405,6 +431,8 @@ class MrpProduction(models.Model):
                 self._auto_regenerate_lot_finished_line()
 
     def update_quantity_done(self):
+        # "Yes" in the quantity warning: the finished lines are taken as the
+        # truth and qty_producing and the work orders are aligned with them.
         for production in self:
             finished_move = production.move_finished_ids.filtered(
                 lambda m, p=production: m.product_id == p.product_id
@@ -426,21 +454,35 @@ class MrpProduction(models.Model):
         if not qty or qty <= 0:
             return
 
+        finished_move = self_ctx.move_finished_ids.filtered(
+            lambda m: m.product_id == self_ctx.product_id
+        )
+        if not finished_move:
+            return
+
+        # Lines that already have a serial are kept, as they may have been
+        # typed by hand. Only the missing serials are created, continuing from
+        # the last kept one. With force, every line is regenerated from
+        # last_lot or the last manufactured lot.
+        kept_lines = self.env["stock.move.line"]
+        if not force:
+            kept_lines = finished_move.move_line_ids.filtered(
+                lambda ml: ml.lot_name or ml.lot_id
+            )
+        count = int(qty) - len(kept_lines)
+        if count <= 0:
+            return
+        if kept_lines:
+            last_line = kept_lines.sorted("id")[-1]
+            last_lot = last_line.lot_name or last_line.lot_id.name
+
         first_lot = self_ctx._increment_serial_number(
             last_lot or self_ctx.last_manufactured_lot
         )
         if not first_lot:
             return
 
-        finished_move = self_ctx.move_finished_ids.filtered(
-            lambda m: m.product_id == self_ctx.product_id
-        )
-        has_lots = finished_move.move_line_ids.filtered(
-            lambda ml: ml.lot_name or ml.lot_id
-        )
-        if not finished_move or (has_lots and not force):
-            return
-
+        # Same values the standard "Generate Serials" dialog uses.
         context = {
             "default_product_id": finished_move.product_id.id,
             "default_location_dest_id": finished_move.location_dest_id.id,
@@ -453,7 +495,7 @@ class MrpProduction(models.Model):
             context=context,
             mode="generate",
             first_lot=first_lot,
-            count=int(qty),
+            count=count,
             lot_text=None,
         )
         if not move_line_vals:
@@ -462,7 +504,7 @@ class MrpProduction(models.Model):
         MoveLines = self.env["stock.move.line"].with_context(
             skip_qty_producing_sync=True
         )
-        finished_move.with_context(skip_qty_producing_sync=True).move_line_ids.unlink()
+        (finished_move.move_line_ids - kept_lines).unlink()
 
         for vals in move_line_vals:
             clean_vals = self._flatten_m2o_vals(vals)
@@ -470,6 +512,8 @@ class MrpProduction(models.Model):
             MoveLines.create(clean_vals)
 
     def _auto_regenerate_lot_finished_line(self):
+        # Lot and untracked products: the finished move has a single line with
+        # the whole qty_producing and the MO lot (empty if untracked).
         self.ensure_one()
         self_ctx = self.with_context(skip_qty_producing_sync=True)
 
@@ -500,6 +544,8 @@ class MrpProduction(models.Model):
 
     @staticmethod
     def _increment_serial_number(serial):
+        # Adds one to the last number of the serial, keeping its zero padding
+        # and the text around it: "LOT-0099A" -> "LOT-0100A".
         if not serial:
             return None
         match = re.search(r"(\d+)(?!.*\d)", serial)
@@ -512,6 +558,8 @@ class MrpProduction(models.Model):
 
     @staticmethod
     def _flatten_m2o_vals(vals):
+        # action_generate_lot_line_vals returns many2one values for the web
+        # client ({"id": ..., "display_name": ...}); create() needs the id only.
         return {
             key: value["id"] if isinstance(value, dict) and "id" in value else value
             for key, value in vals.items()
@@ -544,6 +592,9 @@ class MrpProduction(models.Model):
         }
 
     def _prepare_finished_extra_vals(self):
+        # At validation the standard writes lot_producing_id on every finished
+        # line. In this mode the lines keep their own lot, which may have been
+        # typed by hand.
         if self.show_finished_moves and self.product_id.tracking == "lot":
             return {}
         return super()._prepare_finished_extra_vals()
