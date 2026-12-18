@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="mrp_production_form_view" model="ir.ui.view">
+    <field name="name">mrp.production.form.manual.start.date</field>
+    <field name="model">mrp.production</field>
+    <field name="inherit_id" ref="mrp.mrp_production_form_view" />
+    <field name="arch" type="xml">
+      <xpath
+        expr="//group[@name='group_extra_info']/div[field[@name='date_start']]"
+        position="after"
+      >
+        <field
+          name="manual_start_date"
+          readonly="state in ['done', 'to_close', 'cancel']"
+        />
+      </xpath>
+    </field>
+  </record>
+</odoo>

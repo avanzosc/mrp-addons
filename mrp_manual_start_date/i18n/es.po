@@ -1,0 +1,16 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#  * mrp_manual_start_date
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: mrp_manual_start_date
+#: model:ir.model.fields,field_description:mrp_manual_start_date.field_mrp_production__manual_start_date
+msgid "Manual Start"
+msgstr "Inicio Manual"
