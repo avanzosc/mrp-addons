@@ -14,13 +14,13 @@
           groups="product_cost_security.group_product_cost"
         />
         <field
-          name="material_cost_to_consume"
+          name="estimated_cost"
           sum="Estimated Total Cost"
           optional="hide"
           groups="product_cost_security.group_product_cost"
         />
         <field
-          name="material_cost_consumed"
+          name="cost"
           sum="Real Total Cost"
           optional="hide"
           groups="product_cost_security.group_product_cost"

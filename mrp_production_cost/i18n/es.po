@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0+e\n"
+"Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-08 08:31+0000\n"
-"PO-Revision-Date: 2026-10-08 08:31+0000\n"
+"POT-Creation-Date: 2026-12-21 10:50+0000\n"
+"PO-Revision-Date: 2026-12-21 10:50+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -27,7 +27,6 @@ msgstr "Coste precio unitario"
 
 #. module: mrp_production_cost
 #: model:ir.model.fields,field_description:mrp_production_cost.field_mrp_workorder__workorder_cost_estimated
-#: model:ir.model.fields,field_description:mrp_production_cost.field_stock_move__material_cost_to_consume
 msgid "Estimated Cost"
 msgstr "Coste estimado"
 
@@ -46,7 +45,6 @@ msgstr "Coste de material estimado"
 #: model_terms:ir.ui.view,arch_db:mrp_production_cost.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp_production_cost.mrp_production_tree_view
 #: model_terms:ir.ui.view,arch_db:mrp_production_cost.mrp_production_workorder_tree_editable_view
-#: model_terms:ir.ui.view,arch_db:mrp_production_cost.view_move_tree
 msgid "Estimated Total Cost"
 msgstr "Coste total estimado"
 
@@ -57,13 +55,17 @@ msgid "Estimated Work Cost"
 msgstr "Coste de trabajo estimado"
 
 #. module: mrp_production_cost
+#: model:ir.model,name:mrp_production_cost.model_report_mrp_report_mo_overview
+msgid "MO Overview Report"
+msgstr "Informe del resumen de la orden de fabricación"
+
+#. module: mrp_production_cost
 #: model:ir.model,name:mrp_production_cost.model_mrp_production
 msgid "Manufacturing Order"
 msgstr "Orden de fabricación"
 
 #. module: mrp_production_cost
 #: model:ir.model.fields,field_description:mrp_production_cost.field_mrp_workorder__workorder_cost_real
-#: model:ir.model.fields,field_description:mrp_production_cost.field_stock_move__material_cost_consumed
 msgid "Real Cost"
 msgstr "Coste real"
 
@@ -82,7 +84,6 @@ msgstr "Coste de material real"
 #: model_terms:ir.ui.view,arch_db:mrp_production_cost.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp_production_cost.mrp_production_tree_view
 #: model_terms:ir.ui.view,arch_db:mrp_production_cost.mrp_production_workorder_tree_editable_view
-#: model_terms:ir.ui.view,arch_db:mrp_production_cost.view_move_tree
 msgid "Real Total Cost"
 msgstr "Coste real total"
 
@@ -91,11 +92,6 @@ msgstr "Coste real total"
 #: model_terms:ir.ui.view,arch_db:mrp_production_cost.mrp_production_tree_view
 msgid "Real Work Cost"
 msgstr "Coste de trabajo real"
-
-#. module: mrp_production_cost
-#: model:ir.model,name:mrp_production_cost.model_stock_move
-msgid "Stock Move"
-msgstr "Movimiento de existencias"
 
 #. module: mrp_production_cost
 #: model:ir.model,name:mrp_production_cost.model_mrp_workorder

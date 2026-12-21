@@ -103,18 +103,18 @@ class TestMrpProductionCost(TransactionCase):
         mo = mo_form.save()
         return mo
 
-    def test_stock_move_material_cost_to_consume(self):
+    def test_stock_move_estimated_cost(self):
         mo = self._create_mo(qty=5.0)
         mo.action_confirm()
         for move in mo.move_raw_ids:
             self.assertEqual(move.product_uom_qty, move.product_uom_qty)
-            self.assertIsInstance(move.material_cost_to_consume, float)
+            self.assertIsInstance(move.estimated_cost, float)
 
-    def test_stock_move_material_cost_consumed(self):
+    def test_stock_move_cost(self):
         mo = self._create_mo(qty=5.0)
         mo.action_confirm()
         for move in mo.move_raw_ids:
-            self.assertIsInstance(move.material_cost_consumed, float)
+            self.assertIsInstance(move.cost, float)
 
     def test_workorder_cost_estimated(self):
         mo = self._create_mo(qty=1.0)
@@ -133,16 +133,16 @@ class TestMrpProductionCost(TransactionCase):
             expected = wo.costs_hour * (wo.duration / 60)
             self.assertEqual(wo.workorder_cost_real, expected)
 
-    def test_production_cost_material_to_consume(self):
+    def test_production_cost_estimated_cost(self):
         mo = self._create_mo(qty=5.0)
         mo.action_confirm()
-        total = sum(mo.move_raw_ids.mapped("material_cost_to_consume"))
+        total = sum(mo.move_raw_ids.mapped("estimated_cost"))
         self.assertEqual(mo.cost_material_to_consume, total)
 
     def test_production_cost_material_consumed(self):
         mo = self._create_mo(qty=5.0)
         mo.action_confirm()
-        total = sum(mo.move_raw_ids.mapped("material_cost_consumed"))
+        total = sum(mo.move_raw_ids.mapped("cost"))
         self.assertEqual(mo.cost_material_consumed, total)
 
     def test_production_cost_workorder_estimated(self):
