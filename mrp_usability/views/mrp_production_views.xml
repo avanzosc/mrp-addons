@@ -26,7 +26,7 @@
       >
         <field name="workorder_id" optional="show" />
       </xpath>
-      <page name="components" position="before">
+      <notebook position="inside">
         <page
           name="move_lines"
           string="Move Lines"
@@ -38,7 +38,7 @@
             readonly="state in ('draft', 'cancel')"
           />
         </page>
-      </page>
+      </notebook>
     </field>
   </record>
 </odoo>
