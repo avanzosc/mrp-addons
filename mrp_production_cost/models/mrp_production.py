@@ -60,18 +60,18 @@ class MrpProduction(models.Model):
         default=0.0,
     )
 
-    @api.depends("move_raw_ids", "move_raw_ids.material_cost_to_consume")
+    @api.depends("move_raw_ids", "move_raw_ids.estimated_cost")
     def _compute_cost_material_to_consume(self):
         for production in self:
             production.cost_material_to_consume = sum(
-                production.mapped("move_raw_ids.material_cost_to_consume")
+                production.mapped("move_raw_ids.estimated_cost")
             )
 
-    @api.depends("move_raw_ids", "move_raw_ids.material_cost_consumed")
+    @api.depends("move_raw_ids", "move_raw_ids.cost")
     def _compute_cost_material_consumed(self):
         for production in self:
             production.cost_material_consumed = sum(
-                production.mapped("move_raw_ids.material_cost_consumed")
+                production.mapped("move_raw_ids.cost")
             )
 
     @api.depends("workorder_ids", "workorder_ids.workorder_cost_estimated")
