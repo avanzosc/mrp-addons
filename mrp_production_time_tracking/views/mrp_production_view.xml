@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="mrp_production_form_view" model="ir.ui.view">
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='operations']" position="after">
+                <page
+          string="Time Tracking"
+          name="time_tracking"
+          groups="mrp.group_mrp_manager"
+        >
+                    <field name="workorder_time_ids" nolabel="1" readonly="1">
+                        <tree create="0" edit="0" delete="0">
+                            <field name="workorder_id" />
+                            <field name="workcenter_id" optional="show" />
+                            <field name="user_id" />
+                            <field
+                name="duration"
+                widget="float_time"
+                sum="Total duration"
+              />
+                            <field name="date_start" />
+                            <field name="date_end" />
+                            <field
+                name="loss_id"
+                string="Productivity"
+                optional="show"
+              />
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
