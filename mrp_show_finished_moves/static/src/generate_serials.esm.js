@@ -7,6 +7,9 @@ const generateSerialsEntry = registry
   .category("view_widgets")
   .get("generate_serials", null);
 
+// Prefills the standard "Generate Serials" dialog of the MO finished move with
+// the next serial and the MO quantity (passed in the context by
+// stock.move.action_show_details), and unticks "Keep current lines".
 if (generateSerialsEntry) {
   patch(generateSerialsEntry.component.prototype, {
     openDialog(ev) {
@@ -17,6 +20,9 @@ if (generateSerialsEntry) {
         return super.openDialog(ev);
       }
 
+      // The standard opens the dialog through this.dialog.add. It is wrapped
+      // once (and restored straight away) to open a subclass of the dialog
+      // that fills its inputs when mounted.
       const originalAdd = this.dialog.add.bind(this.dialog);
       this.dialog.add = (DialogComponent, props, options) => {
         this.dialog.add = originalAdd;
