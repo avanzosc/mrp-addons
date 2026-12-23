@@ -10,7 +10,7 @@
       <field name="forecast_availability" position="attributes">
         <attribute name="column_invisible">parent.is_deconstruction</attribute>
       </field>
-      <page name="components" position="before">
+      <notebook position="inside">
         <page name="move_lines" string="Move Lines">
           <field
             name="move_line_ids"
@@ -24,8 +24,8 @@
               default_order="location_id"
               limit="300"
             >
-              <field name="move_id" invisible="1" />
-              <field name="tracking" invisible="1" />
+              <field name="move_id" column_invisible="1" />
+              <field name="tracking" column_invisible="1" />
               <field
                 name="product_id"
                 context="{'default_type': 'product'}"
@@ -52,7 +52,7 @@
                 groups="stock.group_tracking_lot"
                 optional="hide"
               />
-              <field name="product_uom_category_id" invisible="1" />
+              <field name="product_uom_category_id" column_invisible="1" />
               <field name="quantity" />
               <field
                 name="quantity_product_uom"
@@ -72,7 +72,7 @@
               />
               <field
                 name="company_id"
-                invisible="1"
+                column_invisible="1"
                 groups="base.group_multi_company"
                 force_save="1"
               />
@@ -80,7 +80,7 @@
             </list>
           </field>
         </page>
-      </page>
+      </notebook>
     </field>
   </record>
 
