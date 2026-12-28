@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <record id="wiz_update_workcenter_productivity_form_view" model="ir.ui.view">
+    <field name="model">wiz.update.workcenter.productivity</field>
+    <field
+      name="inherit_id"
+      ref="mrp_productivity_employee.wiz_update_workcenter_productivity_form_view"
+    />
+    <field name="arch" type="xml">
+      <field name="allowed_employee_ids" position="after">
+        <field name="material_control_by_operation" invisible="1" />
+        <field name="previous_workorder_id" invisible="1" />
+      </field>
+      <field name="total_reported_wo" position="after">
+        <field
+          name="previous_workorder_reported_quantity"
+          invisible="not material_control_by_operation or not previous_workorder_id or action_type not in ('finish', 'pause')"
+        />
+      </field>
+    </field>
+  </record>
+</odoo>

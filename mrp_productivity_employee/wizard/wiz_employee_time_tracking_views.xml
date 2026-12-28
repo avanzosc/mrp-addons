@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+  <record id="wiz_employee_time_tracking_form_view" model="ir.ui.view">
+    <field name="name">wiz.employee.time.tracking.form.view</field>
+    <field name="model">wiz.employee.time.tracking</field>
+    <field name="arch" type="xml">
+      <form string="Time Tracking">
+        <group>
+          <field name="employee_id" options="{'no_create': True}" />
+        </group>
+        <footer>
+          <button
+            string="Accept"
+            name="button_accept"
+            type="object"
+            class="btn-primary"
+            default_focus="1"
+          />
+          <button string="Cancel" class="btn-secondary" special="cancel" />
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_wiz_employee_time_tracking" model="ir.actions.act_window">
+    <field name="name">Time Tracking</field>
+    <field name="res_model">wiz.employee.time.tracking</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="wiz_employee_time_tracking_form_view" />
+    <field name="target">new</field>
+  </record>
+
+  <menuitem
+    id="menu_wiz_employee_time_tracking"
+    name="Time Tracking"
+    action="action_wiz_employee_time_tracking"
+    parent="mrp.menu_mrp_manufacturing"
+    sequence="11"
+  />
+</odoo>
