@@ -6,7 +6,7 @@
     "website": "https://github.com/avanzosc/mrp-addons",
     "category": "Manufacturing/Manufacturing",
     "license": "AGPL-3",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "depends": [
         "product",
         "mrp",
@@ -26,4 +26,5 @@
     },
     "installable": True,
     "pre_init_hook": "_pre_init_mrp_production_cost",
+    "post_init_hook": "_post_init_mrp_production_cost",
 }

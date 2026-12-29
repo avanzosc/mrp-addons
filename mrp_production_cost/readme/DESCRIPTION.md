@@ -17,4 +17,4 @@ When a manufacturing order is marked as done, its real manufacturing cost is use
 - The *Cost Unit Price* of the finished stock moves: real cost divided by the quantity of the move.
 - The purchase price of the production lot, if there is one: real cost divided by the quantity being produced.
 
-Costs are only shown to users with permission to see product costs. For other users, they are also hidden in the *BoM Overview* and in the *Manufacturing Order Overview*, both on screen and in the PDF reports.
+Costs are only shown to users with permission to see product costs. For other users, they are also hidden in the *BoM Overview* and in the *Manufacturing Order Overview*, both on screen and in the PDF reports.)
