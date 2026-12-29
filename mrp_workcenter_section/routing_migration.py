@@ -37,7 +37,10 @@ def _existing_task_map(env):
 
 
 def migrate_routing_operations(env, task_map=None, dry_run=True):
-    """Migrate only routing operations whose historical task matches old center.
+    """Migrate only routing operations whose task matches the old center.
+
+    The task of the operation itself prevails. The work order history is only
+    used for operations without task.
 
     Returns counts. Safe to rerun: already-migrated rows are skipped.
     Caller must commit explicitly for a standalone shell invocation.
@@ -51,45 +54,42 @@ def migrate_routing_operations(env, task_map=None, dry_run=True):
             _("No se encontraron tareas con centros nuevos identificables.")
         )
 
-    # Workorders are the historical evidence. Include only operations with
-    # exactly one non-null task across their historical workorders.
+    # In v10 the task was set on the operation, and the one of the work orders
+    # was computed from it. For operations that lost it, use the history only
+    # if there is exactly one non-null task across their work orders.
     env["mrp.workorder"].flush_model(["operation_id", "tarea_id"])
     Routing.flush_model(["workcenter_id", "tarea"])
     Task.flush_model(["workcenter_id"])
     env.cr.execute(
         """
-        SELECT r.id, h.tarea_id, r.workcenter_id, r.tarea,
+        SELECT r.id, t.id AS tarea_id, r.workcenter_id, r.tarea,
                t.workcenter_id AS old_task_center_id
           FROM mrp_routing_workcenter r
-          JOIN (
+          LEFT JOIN (
                 SELECT operation_id, MIN(tarea_id) AS tarea_id
                   FROM mrp_workorder
                  WHERE operation_id IS NOT NULL AND tarea_id IS NOT NULL
                  GROUP BY operation_id
                 HAVING COUNT(DISTINCT tarea_id) = 1
                ) h ON h.operation_id = r.id
-          JOIN mrp_capacidad_tarea t ON t.id = h.tarea_id
-         ORDER BY h.tarea_id, r.id
+          JOIN mrp_capacidad_tarea t ON t.id = COALESCE(r.tarea, h.tarea_id)
+         ORDER BY t.id, r.id
         """
     )
     rows = env.cr.fetchall()
     grouped = defaultdict(list)
     counts = {
-        "with_unique_history": len(rows),
+        "with_task": len(rows),
         "eligible": 0,
         "already_migrated": 0,
         "different_legacy_center": 0,
         "without_new_center": 0,
-        "historical_task_conflict": 0,
         "updated": 0,
     }
     for operation_id, task_id, current_center, current_task, old_center in rows:
         target_center = task_map.get(task_id)
         if target_center is None:
             counts["without_new_center"] += 1
-            continue
-        if current_task not in (None, task_id):
-            counts["historical_task_conflict"] += 1
             continue
         if current_center == target_center and current_task == task_id:
             counts["already_migrated"] += 1

@@ -6,6 +6,8 @@ from collections import defaultdict
 from odoo import _
 from odoo.exceptions import UserError
 
+from .migration_tools import create_workcenter_from, sync_workcenter_change
+
 _logger = logging.getLogger(__name__)
 BATCH_SIZE = 500
 MODULE = "mrp_workcenter_section"
@@ -72,16 +74,7 @@ def _generic_center(env, old_id, section_id, dry_run):
     if dry_run:
         return None, True
 
-    center = Workcenter.create(
-        {
-            "name": name,
-            "section_id": section_id,
-            "company_id": old.company_id.id,
-            "resource_calendar_id": old.resource_calendar_id.id,
-            "default_capacity": old.default_capacity,
-            "sequence": old.sequence,
-        }
-    )
+    center = create_workcenter_from(old, name, section_id)
     Data.create(
         {
             "module": MODULE,
@@ -104,6 +97,7 @@ def _update_batches(env, model, ids, center_id, dry_run):
         "mrp.routing.workcenter": "mrp_routing_workcenter",
         "mrp.workorder": "mrp_workorder",
     }[model]
+    center = env["mrp.workcenter"].sudo().browse(center_id)
     updated = 0
     for pos in range(0, len(ids), BATCH_SIZE):
         batch = ids[pos : pos + BATCH_SIZE]
@@ -116,11 +110,7 @@ def _update_batches(env, model, ids, center_id, dry_run):
         changed = [row[0] for row in env.cr.fetchall()]
         if not changed:
             continue
-        records = Model.browse(changed)
-        records.invalidate_recordset(["workcenter_id"])
-        records.modified(["workcenter_id"])
-        env.flush_all()
-        env.invalidate_all(flush=False)
+        sync_workcenter_change(Model.browse(changed), center)
         updated += len(changed)
     return updated
 
