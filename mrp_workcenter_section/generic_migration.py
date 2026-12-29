@@ -7,7 +7,7 @@ from odoo import _
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
-BATCH_SIZE = 500
+BATCH_SIZE = 5000
 MODULE = "mrp_workcenter_section"
 
 
@@ -119,8 +119,7 @@ def _update_batches(env, model, ids, center_id, dry_run):
         records = Model.browse(changed)
         records.invalidate_recordset(["workcenter_id"])
         records.modified(["workcenter_id"])
-        env.flush_all()
-        env.invalidate_all(flush=False)
+        records.flush_recordset()
         updated += len(changed)
     return updated
 

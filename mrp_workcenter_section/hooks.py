@@ -8,7 +8,7 @@ from .routing_migration import migrate_routing_operations
 
 _logger = logging.getLogger(__name__)
 
-BATCH_SIZE = 500
+BATCH_SIZE = 5000
 
 
 def _validate_tareas(tareas):
@@ -218,11 +218,17 @@ def post_init_hook(env):
             env.cr.execute(
                 """
                 UPDATE mrp_workorder
-                SET workcenter_id = %s
+                SET workcenter_id = %s,
+                    section_id = (
+                        SELECT section_id
+                        FROM mrp_workcenter
+                        WHERE id = %s
+                    )
                 WHERE id = ANY(%s)
                 RETURNING id
                 """,
                 (
+                    new_workcenter_id,
                     new_workcenter_id,
                     batch_ids,
                 ),
@@ -235,31 +241,12 @@ def post_init_hook(env):
 
             updated_workorders = Workorder.browse(updated_ids)
 
-            # Sincronizar la caché con el SQL ejecutado.
-            updated_workorders.invalidate_recordset(
-                [
-                    "workcenter_id",
-                ]
-            )
-
-            # Notificar las modificaciones al ORM.
-            updated_workorders.modified(
-                [
-                    "workcenter_id",
-                ]
-            )
-
-            # MUY IMPORTANTE:
-            # Resolver las recomputaciones pendientes
-            # antes de procesar el siguiente lote.
-            #
-            # No hace COMMIT: todo sigue dentro
-            # de la transacción de instalación.
-            env.flush_all()
-
-            # Liberar las referencias de caché que
-            # ya no necesitamos.
-            env.invalidate_all(flush=False)
+            # La sección relacionada ya se actualizó en la misma sentencia SQL.
+            # Notificamos al ORM solo para este lote y usamos flush_recordset(),
+            # evitando un flush global que afecte a todos los modelos.
+            updated_workorders.invalidate_recordset(["workcenter_id", "section_id"])
+            updated_workorders.modified(["workcenter_id"])
+            updated_workorders.flush_recordset()
 
             actualizadas_tarea += len(updated_ids)
             total_actualizadas += len(updated_ids)
@@ -359,15 +346,15 @@ def post_init_hook(env):
     # --------------------------------------------------
     # 9. Archivar centros originales
     # --------------------------------------------------
-    Workcenter.browse(old_workcenter_ids).write(
+    old_workcenters = Workcenter.browse(old_workcenter_ids)
+    old_workcenters.write(
         {
             "active": False,
         }
     )
 
-    # Resolver cualquier recomputación pendiente
-    # del archivado.
-    env.flush_all()
+    # Resolver únicamente los cambios de los centros archivados.
+    old_workcenters.flush_recordset(["active"])
 
     # --------------------------------------------------
     # 10. Resumen

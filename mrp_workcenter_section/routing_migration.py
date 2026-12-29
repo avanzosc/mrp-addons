@@ -8,7 +8,7 @@ from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
-BATCH_SIZE = 500
+BATCH_SIZE = 5000
 
 
 def _existing_task_map(env):
@@ -141,8 +141,7 @@ def migrate_routing_operations(env, task_map=None, dry_run=True):
             updated_operations.modified(["tarea", "workcenter_id"])
 
             # Resolver las recomputaciones pendientes.
-            env.flush_all()
-            env.invalidate_all(flush=False)
+            updated_operations.flush_recordset()
 
             counts["updated"] += len(updated_ids)
 
