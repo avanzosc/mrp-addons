@@ -2,9 +2,12 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 from unittest.mock import patch
 
+from odoo.modules.migration import load_script
+from odoo.modules.module import get_manifest
 from odoo.tests import Form, TransactionCase, new_test_user, tagged
-from odoo.tools import SQL
+from odoo.tools import SQL, file_path
 
+from odoo.addons import mrp_production_cost
 from odoo.addons.mrp_production_cost import hooks
 
 
@@ -347,8 +350,6 @@ class TestMrpProductionCost(TransactionCase):
 
     def test_pre_init_hook(self):
         expected = {
-            ("stock_move", "material_cost_to_consume"),
-            ("stock_move", "material_cost_consumed"),
             ("mrp_workorder", "workorder_cost_estimated"),
             ("mrp_workorder", "workorder_cost_real"),
             ("mrp_production", "cost_material_to_consume"),
@@ -375,47 +376,99 @@ class TestMrpProductionCost(TransactionCase):
             hooks._pre_init_mrp_production_cost(self.env)
         create_column.assert_not_called()
 
+    def test_post_init_hook_declared(self):
+        self.assertEqual(
+            get_manifest("mrp_production_cost")["post_init_hook"],
+            hooks._post_init_mrp_production_cost.__name__,
+        )
+        self.assertTrue(
+            hasattr(mrp_production_cost, hooks._post_init_mrp_production_cost.__name__)
+        )
+
     def test_post_init_hook(self):
+        # Several components and operations, to check that the costs of each one
+        # are not multiplied by the number of records of the other.
         mo = self._create_tracked_mo()
-        self._finish_mo(mo)
-        fields_by_record = [
-            (
-                mo.move_raw_ids,
-                ["material_cost_to_consume", "material_cost_consumed"],
-            ),
-            (mo.workorder_ids, ["workorder_cost_estimated", "workorder_cost_real"]),
-            (
-                mo,
-                [
-                    "cost_material_to_consume",
-                    "cost_material_consumed",
-                    "cost_workorder_estimated",
-                    "cost_workorder_real",
-                    "cost_manufacturing_estimated",
-                    "cost_manufacturing_real",
-                    "price_unit_cost",
+        bom = mo.bom_id
+        bom.write(
+            {
+                "bom_line_ids": [
+                    (0, 0, {"product_id": self.component_b.id, "product_qty": 3.0})
                 ],
-            ),
-        ]
-        expected = {}
-        for record, field_names in fields_by_record:
-            self.assertEqual(len(record), 1)
-            for field_name in field_names:
-                expected[record, field_name] = record[field_name]
-                self.assertTrue(record[field_name], field_name)
-        self.env.flush_all()
-        for record, field_names in fields_by_record:
-            for field_name in field_names:
-                self.env.cr.execute(
-                    SQL(
-                        "UPDATE %s SET %s = 0 WHERE id = %s",
-                        SQL.identifier(record._table),
-                        SQL.identifier(field_name),
-                        record.id,
+                "operation_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "name": name,
+                            "workcenter_id": self.workcenter.id,
+                            "time_cycle_manual": 30.0,
+                        },
                     )
+                    for name in ("Painting Operation", "Packing Operation")
+                ],
+            }
+        )
+        mo = self.env["mrp.production"].create(
+            {"product_id": bom.product_id.id, "bom_id": bom.id, "product_qty": 5.0}
+        )
+        mo.action_confirm()
+        mo.lot_producing_id = self.env["stock.lot"].create(
+            {"name": "LOT-MRP-COST-HOOK", "product_id": bom.product_id.id}
+        )
+        self.assertEqual(len(mo.move_raw_ids), 2)
+        self.assertEqual(len(mo.workorder_ids), 3)
+        self._finish_mo(mo)
+        # Material: 5 * (2 * 10 + 3 * 5) = 175. Work: 3 operations * 60 = 180.
+        self.assertAlmostEqual(mo.cost_material_consumed, 175.0)
+        self.assertAlmostEqual(mo.cost_workorder_real, 180.0)
+        self.assertAlmostEqual(mo.price_unit_cost, 71.0)
+        workorder_fields = ["workorder_cost_estimated", "workorder_cost_real"]
+        production_fields = [
+            "cost_material_to_consume",
+            "cost_material_consumed",
+            "cost_workorder_estimated",
+            "cost_workorder_real",
+            "cost_manufacturing_estimated",
+            "cost_manufacturing_real",
+            "price_unit_cost",
+        ]
+        expected = {
+            (record, field_name): record[field_name]
+            for records, field_names in (
+                (mo.workorder_ids, workorder_fields),
+                (mo, production_fields),
+            )
+            for record in records
+            for field_name in field_names
+        }
+        self.env.flush_all()
+        for (record, field_name), value in expected.items():
+            self.assertTrue(value, field_name)
+            self.env.cr.execute(
+                SQL(
+                    "UPDATE %s SET %s = NULL WHERE id = %s",
+                    SQL.identifier(record._table),
+                    SQL.identifier(field_name),
+                    record.id,
                 )
+            )
         self.env.invalidate_all()
         hooks._post_init_mrp_production_cost(self.env)
+        self.env.invalidate_all()
+        for (record, field_name), value in expected.items():
+            self.assertAlmostEqual(record[field_name], value, 2, field_name)
+        # The migration must also fix the wrong costs of the previous versions
+        self.env.cr.execute(
+            "UPDATE mrp_production SET cost_manufacturing_real = 999 WHERE id = %s",
+            (mo.id,),
+        )
+        self.env.invalidate_all()
+        script = load_script(
+            file_path("mrp_production_cost/migrations/18.0.1.1.1/post-migration.py"),
+            "mrp_production_cost_post_migration",
+        )
+        script.migrate(self.env.cr, "18.0.1.1.0")
         self.env.invalidate_all()
         for (record, field_name), value in expected.items():
             self.assertAlmostEqual(record[field_name], value, 2, field_name)
