@@ -28,8 +28,8 @@ The migration:
 
 1. Creates a production section for each eligible active legacy work center.
 2. Creates new work centers from the legacy production tasks, assigning them to their corresponding sections.
-3. Updates existing work orders to reference the new work centers.
-4. Migrates manufacturing operations when their historical task can be identified reliably.
+3. Updates existing work orders to reference the new work centers. Work orders in a center other than the one of their task keep it, and their number is logged.
+4. Migrates manufacturing operations using their own task or, if they have none, the one of their work orders when it can be identified reliably.
 5. Creates generic work centers for eligible operations and work orders without an identifiable historical task.
 6. Archives the original work centers after the migration.
 

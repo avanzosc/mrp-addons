@@ -4,6 +4,7 @@ from odoo import _
 from odoo.exceptions import UserError
 
 from .generic_migration import migrate_generic_workcenters
+from .migration_tools import create_workcenter_from, sync_workcenter_change
 from .routing_migration import migrate_routing_operations
 
 _logger = logging.getLogger(__name__)
@@ -143,22 +144,17 @@ def post_init_hook(env):
     # 6. Crear centros a partir de las tareas
     # --------------------------------------------------
     task_map = {}
+    old_center_map = {}
 
     for tarea in tareas:
         old_workcenter = tarea.workcenter_id
 
-        new_workcenter = Workcenter.create(
-            {
-                "name": tarea.name,
-                "section_id": section_map[old_workcenter.id],
-                "company_id": old_workcenter.company_id.id,
-                "resource_calendar_id": (old_workcenter.resource_calendar_id.id),
-                "default_capacity": (old_workcenter.default_capacity),
-                "sequence": old_workcenter.sequence,
-            }
+        new_workcenter = create_workcenter_from(
+            old_workcenter, tarea.name, section_map[old_workcenter.id]
         )
 
         task_map[tarea.id] = new_workcenter.id
+        old_center_map[tarea.id] = old_workcenter.id
 
     _logger.info(
         "Centros nuevos creados: %s",
@@ -188,6 +184,11 @@ def post_init_hook(env):
             #
             # El cursor last_id permite avanzar por la
             # tabla sin OFFSET.
+            #
+            # Solo las órdenes que están en el centro original
+            # de la tarea: en v10 la tarea de la orden se
+            # recalculaba al cambiar la de la operación, pero su
+            # centro no, así que puede no ser donde se hizo.
 
             env.cr.execute(
                 """
@@ -195,14 +196,14 @@ def post_init_hook(env):
                 FROM mrp_workorder
                 WHERE tarea_id = %s
                   AND id > %s
-                  AND workcenter_id IS DISTINCT FROM %s
+                  AND workcenter_id = %s
                 ORDER BY id
                 LIMIT %s
                 """,
                 (
                     tarea_id,
                     last_id,
-                    new_workcenter_id,
+                    old_center_map[tarea_id],
                     BATCH_SIZE,
                 ),
             )
@@ -233,33 +234,10 @@ def post_init_hook(env):
             if not updated_ids:
                 continue
 
-            updated_workorders = Workorder.browse(updated_ids)
-
-            # Sincronizar la caché con el SQL ejecutado.
-            updated_workorders.invalidate_recordset(
-                [
-                    "workcenter_id",
-                ]
+            sync_workcenter_change(
+                Workorder.browse(updated_ids),
+                Workcenter.browse(new_workcenter_id),
             )
-
-            # Notificar las modificaciones al ORM.
-            updated_workorders.modified(
-                [
-                    "workcenter_id",
-                ]
-            )
-
-            # MUY IMPORTANTE:
-            # Resolver las recomputaciones pendientes
-            # antes de procesar el siguiente lote.
-            #
-            # No hace COMMIT: todo sigue dentro
-            # de la transacción de instalación.
-            env.flush_all()
-
-            # Liberar las referencias de caché que
-            # ya no necesitamos.
-            env.invalidate_all(flush=False)
 
             actualizadas_tarea += len(updated_ids)
             total_actualizadas += len(updated_ids)
@@ -296,22 +274,38 @@ def post_init_hook(env):
 
     total_pendientes = 0
     total_secciones_incorrectas = 0
+    total_otro_centro = 0
+    total_otro_centro_abiertas = 0
 
     for tarea_id, new_workcenter_id in task_map.items():
         pendientes = Workorder.search_count(
             [
                 ("tarea_id", "=", tarea_id),
-                ("workcenter_id", "!=", new_workcenter_id),
+                ("workcenter_id", "=", old_center_map[tarea_id]),
             ]
         )
 
         total_pendientes += pendientes
+
+        otro_centro_domain = [
+            ("tarea_id", "=", tarea_id),
+            (
+                "workcenter_id",
+                "not in",
+                [old_center_map[tarea_id], new_workcenter_id],
+            ),
+        ]
+        total_otro_centro += Workorder.search_count(otro_centro_domain)
+        total_otro_centro_abiertas += Workorder.search_count(
+            otro_centro_domain + [("state", "not in", ["done", "cancel"])]
+        )
 
         new_section_id = Workcenter.browse(new_workcenter_id).section_id.id
 
         secciones_incorrectas = Workorder.search_count(
             [
                 ("tarea_id", "=", tarea_id),
+                ("workcenter_id", "=", new_workcenter_id),
                 ("section_id", "!=", new_section_id),
             ]
         )
@@ -326,6 +320,14 @@ def post_init_hook(env):
     if total_secciones_incorrectas:
         raise UserError(
             _("Quedan %s órdenes con sección incorrecta.") % total_secciones_incorrectas
+        )
+
+    if total_otro_centro:
+        _logger.warning(
+            "%s órdenes (%s abiertas) están en un centro distinto al de su "
+            "tarea y conservan su centro original. Revisar manualmente.",
+            total_otro_centro,
+            total_otro_centro_abiertas,
         )
 
     _logger.info("Validación de órdenes y secciones completada.")
