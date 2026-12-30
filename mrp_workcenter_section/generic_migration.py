@@ -10,6 +10,7 @@ from .migration_tools import create_workcenter_from, sync_workcenter_change
 
 _logger = logging.getLogger(__name__)
 BATCH_SIZE = 500
+OPEN_OF_STATES = ("draft", "confirmed", "progress", "to_close")
 MODULE = "mrp_workcenter_section"
 
 
@@ -160,7 +161,13 @@ def migrate_generic_workcenters(env, section_map=None, dry_run=True):
         SELECT id, workcenter_id
           FROM mrp_workorder
          WHERE tarea_id IS NULL
-        """
+           AND production_id IN (
+               SELECT id
+               FROM mrp_production
+               WHERE state IN %s
+           )
+        """,
+        (OPEN_OF_STATES,),
     )
     workorders = defaultdict(list)
     excluded_workorders = 0
