@@ -22,19 +22,27 @@ MRP Production Cost
 
 |badge1| |badge2| |badge3|
 
-This module extends the Manufacturing module to provide detailed cost tracking and estimation for Manufacturing Orders.
+This module extends the Manufacturing module to provide detailed cost
+tracking and estimation for Manufacturing Orders.
 
 It adds the following cost fields to manufacturing orders:
 
-- **Estimated Material Cost**: Sum of ``price_unit_cost * product_uom_qty`` for all raw material moves.
-- **Real Material Cost**: Sum of ``price_unit_cost * quantity`` for all raw material moves.
-- **Estimated Work Cost**: Sum of ``costs_hour * (duration_expected / 60)`` for all work orders.
-- **Real Work Cost**: Sum of ``costs_hour * (duration / 60)`` for all work orders.
-- **Estimated Manufacturing Cost**: Estimated Material Cost + Estimated Work Cost.
+- **Estimated Material Cost**: Sum of
+  ``price_unit_cost * product_uom_qty`` for all raw material moves.
+- **Real Material Cost**: Sum of ``price_unit_cost * quantity`` for all
+  raw material moves.
+- **Estimated Work Cost**: Sum of
+  ``costs_hour * (duration_expected / 60)`` for all work orders.
+- **Real Work Cost**: Sum of ``costs_hour * (duration / 60)`` for all
+  work orders.
+- **Estimated Manufacturing Cost**: Estimated Material Cost + Estimated
+  Work Cost.
 - **Real Manufacturing Cost**: Real Material Cost + Real Work Cost.
-- **Cost Unit Price**: Real Manufacturing Cost divided by the produced quantity.
+- **Cost Unit Price**: Real Manufacturing Cost divided by the produced
+  quantity.
 
-When a manufacturing order is marked as done, the real manufacturing cost is propagated to:
+When a manufacturing order is marked as done, the real manufacturing
+cost is propagated to:
 
 - The finished stock moves (unit cost).
 - The production lot (purchase price), if applicable.
@@ -47,16 +55,23 @@ When a manufacturing order is marked as done, the real manufacturing cost is pro
 Configuration
 =============
 
-No specific configuration is required. The module automatically adds cost fields to manufacturing orders, work orders, and stock moves upon installation.
+No specific configuration is required. The module automatically adds
+cost fields to manufacturing orders, work orders, and stock moves upon
+installation.
 
 Usage
 =====
 
-#. Go to *Manufacturing > Manufacturing Orders* and open or create a manufacturing order.
-#. In the components list, you can optionally show the columns *Estimated Cost* and *Real Cost* for each raw material move.
-#. In the work orders tab, you can optionally show *Estimated Cost* and *Real Cost* for each operation.
-#. The manufacturing order header displays the aggregated cost fields: Estimated/Real Material Cost, Estimated/Real Work Cost, Estimated/Real Manufacturing Cost, and Cost Unit Price.
-#. When the manufacturing order is completed, the real cost is automatically propagated to the finished product moves and to the production lot (if any).
+#. Go to *Manufacturing > Manufacturing Orders* and open or create a
+manufacturing order. #. In the components list, you can optionally show
+the columns *Estimated Cost* and *Real Cost* for each raw material move.
+#. In the work orders tab, you can optionally show *Estimated Cost* and
+*Real Cost* for each operation. #. The manufacturing order header
+displays the aggregated cost fields: Estimated/Real Material Cost,
+Estimated/Real Work Cost, Estimated/Real Manufacturing Cost, and Cost
+Unit Price. #. When the manufacturing order is completed, the real cost
+is automatically propagated to the finished product moves and to the
+production lot (if any).
 
 Bug Tracker
 ===========
@@ -72,18 +87,18 @@ Credits
 =======
 
 Authors
-~~~~~~~
+-------
 
 * AvanzOSC
 
 Contributors
-~~~~~~~~~~~~
+------------
 
-* Patxi Lersundi
-* Ana Juaristi <anajuaristi@avanzosc.es>
+- Patxi Lersundi
+- Ana Juaristi anajuaristi@avanzosc.es
 
 Maintainers
-~~~~~~~~~~~
+-----------
 
 This module is part of the `avanzosc/mrp-addons <https://github.com/avanzosc/mrp-addons/tree/18.0/mrp_production_cost>`_ project on GitHub.
 
