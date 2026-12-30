@@ -10,6 +10,7 @@ from .routing_migration import migrate_routing_operations
 _logger = logging.getLogger(__name__)
 
 BATCH_SIZE = 500
+OPEN_OF_STATES = ("draft", "confirmed", "progress", "to_close")
 
 
 def _validate_tareas(tareas):
@@ -91,6 +92,7 @@ def post_init_hook(env):
     total_workorders = Workorder.search_count(
         [
             ("tarea_id", "in", tarea_ids),
+            ("production_id.state", "in", OPEN_OF_STATES),
         ]
     )
 
@@ -197,6 +199,11 @@ def post_init_hook(env):
                 WHERE tarea_id = %s
                   AND id > %s
                   AND workcenter_id = %s
+                  AND production_id IN (
+                      SELECT id
+                      FROM mrp_production
+                      WHERE state IN %s
+                  )
                 ORDER BY id
                 LIMIT %s
                 """,
@@ -204,6 +211,7 @@ def post_init_hook(env):
                     tarea_id,
                     last_id,
                     old_center_map[tarea_id],
+                    OPEN_OF_STATES,
                     BATCH_SIZE,
                 ),
             )
@@ -282,6 +290,7 @@ def post_init_hook(env):
             [
                 ("tarea_id", "=", tarea_id),
                 ("workcenter_id", "=", old_center_map[tarea_id]),
+                ("production_id.state", "in", OPEN_OF_STATES),
             ]
         )
 
@@ -307,6 +316,7 @@ def post_init_hook(env):
                 ("tarea_id", "=", tarea_id),
                 ("workcenter_id", "=", new_workcenter_id),
                 ("section_id", "!=", new_section_id),
+                ("production_id.state", "in", OPEN_OF_STATES),
             ]
         )
 
