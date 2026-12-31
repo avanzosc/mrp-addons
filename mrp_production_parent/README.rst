@@ -7,6 +7,11 @@ Mrp production parent
 =====================
 
 * In production new field "Production Parent".
+* Child productions inherit the sale line (and so the sale order, customer and
+  commitment date) of their parent. Later changes of the parent's sale line are
+  propagated to the children, except to those linked to a different sale line.
+* When the module is installed, existing productions are linked to their parent
+  and to their sale line, as long as the latter can be identified unambiguously.
 
 Bug Tracker
 ===========
