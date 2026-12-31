@@ -1,7 +1,7 @@
 # Copyright 2025 Lucía Echeverría - AvanzOSC
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 from odoo import api, models
-from odoo.tools import float_compare, float_is_zero
+from odoo.tools import float_compare
 
 ACTIVE_STATES = {"confirmed", "progress", "to_close"}
 
@@ -11,6 +11,8 @@ class StockMove(models.Model):
 
     @api.model
     def _is_syncable_finished_move(self, move):
+        # Main finished move of an active MO in finished-moves mode: its
+        # quantity drives the MO qty_producing.
         production = move.production_id
         return bool(
             production
@@ -20,37 +22,10 @@ class StockMove(models.Model):
             and production.state in ACTIVE_STATES
         )
 
-    def _is_raw_consumption_move(self):
-        self.ensure_one()
-        production = self.raw_material_production_id
-        return bool(
-            production
-            and production.show_finished_moves
-            and self.state not in ("done", "cancel")
-            and production.state in ACTIVE_STATES
-        )
-
-    def _auto_pick_if_consumed(self):
-        rounding = self.product_uom.rounding
-        should = self.should_consume_qty
-
-        if float_is_zero(should, precision_rounding=rounding):
-            return
-
-        if (
-            float_compare(self.quantity, should, precision_rounding=rounding) >= 0
-            and not self.picked
-        ):
-            self.with_context(skip_qty_producing_sync=True).picked = True
-
-    def _check_raw_moves_picked(self):
-        if self.env.context.get("skip_auto_pick"):
-            return
-        for move in self.with_context(skip_auto_pick=True):
-            if move._is_raw_consumption_move():
-                move._auto_pick_if_consumed()
-
     def _compute_quantity(self):
+        # The finished move quantity is the sum of its lines. When the user
+        # adds, removes or edits finished lines, compare it with qty_producing
+        # and, if it changed, carry it to the MO without regenerating the lines.
         ctx = self.env.context
         qty_before = {}
         if not ctx.get("skip_qty_producing_sync"):
@@ -73,10 +48,11 @@ class StockMove(models.Model):
                     skip_serial_regeneration=True,
                 )._sync_qty_producing_from_move(move.quantity)
 
-        self._check_raw_moves_picked()
         return res
 
     def _set_quantity(self):
+        # Same as _compute_quantity, when the finished move quantity is
+        # typed directly on the move.
         syncable = self.filtered(self._is_syncable_finished_move)
         res = super()._set_quantity()
 
@@ -87,7 +63,6 @@ class StockMove(models.Model):
                     skip_serial_regeneration=True,
                 )._sync_qty_producing_from_move(move.quantity)
 
-        self._check_raw_moves_picked()
         return res
 
     def action_show_details(self):
@@ -96,6 +71,10 @@ class StockMove(models.Model):
         production = self.production_id or self.raw_material_production_id
         if production and not production.show_finished_moves:
             return action
+        # The detailed operations open full page. On tracked moves not done,
+        # lots are typed as text (lot_name) and created at validation. For the
+        # finished serial move, the next serial and the MO quantity are passed
+        # to prefill the "Generate Serials" dialog (generate_serials.esm.js).
         action["target"] = "current"
         ctx = action.setdefault("context", {})
 
@@ -125,6 +104,8 @@ class StockMove(models.Model):
 
     @api.model
     def action_generate_lot_line_vals(self, context, mode, first_lot, count, lot_text):
+        # Without the picking type the standard does not create the lots right
+        # away; they stay as lot_name until the MO is validated.
         if context.get("show_lot_name_instead_lot_id"):
             context = dict(context)
             context.pop("default_picking_type_id", None)
@@ -133,6 +114,8 @@ class StockMove(models.Model):
         )
 
     def _compute_forecast_information(self):
+        # A component that already holds what the current qty_producing needs
+        # is shown as available, even if the rest of its demand is not reserved.
         res = super()._compute_forecast_information()
         for move in self.filtered(
             lambda m: m.raw_material_production_id.show_finished_moves
@@ -154,6 +137,8 @@ class StockMove(models.Model):
         "state",
     )
     def _compute_display_assign_serial(self):
+        # The finished serial move always shows the "Generate Serials" button,
+        # since its serials are managed on its lines.
         res = super()._compute_display_assign_serial()
         for move in self.filtered(
             lambda m: m.product_id.tracking == "serial"
